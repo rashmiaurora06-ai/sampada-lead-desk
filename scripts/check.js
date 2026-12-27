@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import XLSX from 'xlsx';
+import { run, FILES, parseBudget, cleanPhone } from '../lib/pipeline.js';
+const dir = new URL('../sample-data/', import.meta.url);
+const inputs = {};
+for (const [k, f] of Object.entries(FILES)) inputs[k] = f.endsWith('xlsx') ? fs.readFileSync(new URL(f, dir)) : fs.readFileSync(new URL(f, dir), 'utf8').replace(/^\uFEFF/, '');
+const { records, leads, unsure } = run(XLSX, inputs);
+const count = (a, f) => a.reduce((m, x) => ((m[f(x)] = (m[f(x)] || 0) + 1), m), {});
+console.log('records', records.length, count(records, (r) => r.channel));
+console.log('phone', count(records, (r) => r.phone.status));
+console.log('people', leads.length, 'multi-channel', leads.filter((l) => l.channels.length > 1).length, '3+ channels', leads.filter((l) => l.channels.length > 2).length, 'repeat records', records.length - leads.length);
+console.log('unsure pairs', unsure.length);
+console.log('decided by rules', leads.filter((l) => l.result).length, count(leads.filter((l) => l.result), (l) => l.result.group));
+console.log('need model', leads.filter((l) => !l.result).length);
+console.log('signals', count(leads.flatMap((l) => l.signals), (s) => s));
+console.log('no project', leads.filter((l) => !l.project).length, 'bad date', records.filter((r) => !/^2026-1[012]-\d\dT/.test(r.arrived)).length);
+for (const t of ['Under ₹50 Lakh', '₹75 Lakh - 1 Cr', '₹1.5 - 2 Cr', 'budget 114L', 'Budget around 2 cr.', 'within 40-45 lakh?', '2bhk ketla nu che?', 'Need ready flat within 3 months']) console.log(t, JSON.stringify(parseBudget(t)));
+for (const t of ['p:+919825012345', '09825012345', '98250 12345', '+91-9877777777', '93734394521', '+12010791218', '']) console.log(t, cleanPhone(t).status, cleanPhone(t).key);
+
+const non = records.filter((r) => r.channel !== 'Instagram');
+for (const c of ['Meta', 'Google', 'Web or portal', 'Call', 'Instagram']) console.log(c, count(records.filter((r) => r.channel === c), (r) => r.phone.status));
+const nf = non.filter((r) => r.phone.status !== 'ok').length;
+console.log('non-Instagram missing or fake', nf, non.length, (100 * nf / non.length).toFixed(1) + '%');
+console.log('repeat share of records with a usable key', (100 * (records.length - leads.length) / records.filter((r) => r.phone.key || r.handle).length).toFixed(1) + '%');
