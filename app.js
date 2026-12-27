@@ -1,0 +1,169 @@
+import { run, FILES } from './lib/pipeline.js';
+import { TEAM, TODAY, DIMENSIONS, deskState, report, parseBookings, suggestMatch } from './lib/desk.js';
+
+const OUTCOMES = ['No answer', 'Visit planned', 'Booking in progress', 'Booked', 'Not interested', 'Wrong number', 'Broker', 'Call back'];
+const WHY = ['Real buyer', 'Broker or vendor', 'Wrong or fake number', 'Budget or project fit', 'Buying later', 'Other'];
+const RULE_TEXT = {
+  'Missed call, nothing else known yet': { gu: 'મિસ્ડ કૉલ, હજુ બીજી કોઈ માહિતી નથી', hi: 'मिस्ड कॉल, अभी और कोई जानकारी नहीं' },
+  'Valid contact, nothing else known yet': { gu: 'સંપર્ક સાચો છે, હજુ બીજી કોઈ માહિતી નથી', hi: 'संपर्क सही है, अभी और कोई जानकारी नहीं' },
+  'No usable number and nothing else to go on': { gu: 'કોઈ ઉપયોગી નંબર નથી અને બીજી કોઈ માહિતી નથી', hi: 'कोई काम का नंबर नहीं और कोई जानकारी नहीं' },
+};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// Numbers typed inside messages are cut to the last four digits as well.
+const mask = (s) => String(s ?? '').replace(/\+?\d[\d\s-]{7,}\d/g, (m) => '••••' + m.replace(/\D/g, '').slice(-4)).replace(/\S+@\S+\.\w+/g, '(email)');
+const phone = (p) => (p.digits ? `••••${p.digits.slice(-4)}${p.status === 'fake' ? ' (looks fake)' : ''}` : 'No number');
+const when = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '');
+
+let data = null, bookings = [], actions = JSON.parse(safeGet('sld-actions') || '[]');
+let ui = { tab: 'list', lead: null, shown: 50, owner: '', group: '', project: '', dim: 'Channel', from: '2026-10-05', to: TODAY };
+function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function act(a) {
+  actions.push({ ...a, at: `${TODAY}T${new Date().toTimeString().slice(0, 5)}`, by: role() });
+  try { localStorage.setItem('sld-actions', JSON.stringify(actions)); } catch {}
+  render();
+}
+const role = () => $('#role').value;
+const isHead = () => role() === 'Sales head';
+const readOnly = () => role() === 'Owner';
+const toast = (t) => { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => (e.style.display = 'none'), 2500); };
+
+$('#role').innerHTML = [...TEAM, 'Sales head', 'Owner'].map((r) => `<option>${r}</option>`).join('');
+$('#role').value = 'Sales head';
+$('#role').onchange = () => { ui.lead = null; ui.tab = 'list'; ui.shown = 50; render(); };
+$('#lang').onchange = () => render();
+
+const reason = (l) => (l.result ? RULE_TEXT[l.result.reason]?.[$('#lang').value] || l.result.reason : 'Unscored: the AI has not read this lead yet');
+const badge = (l) => {
+  const r = l.result;
+  if (!r) return '<span class="tag">Unscored</span>';
+  return `<span class="tag ${r.group === 'Likely junk' ? 'junk' : esc(r.priority || '')}">${esc(r.group)}${r.priority ? ' · ' + esc(r.priority) : ''}</span>${r.needs_review === 'yes' ? ' <span class="tag review">Needs review</span>' : ''}`;
+};
+const conf = (l) => (l.result?.confidence == null ? 'Not scored' : l.result.confidence >= 0.85 ? 'High' : l.result.confidence >= 0.75 ? 'Medium' : 'Low');
+const card = (l, extra = '') => `<div class="card lead" data-open="${l.id}"><div class="row"><strong>${esc(l.name)}</strong>${badge(l)}${l.callback ? '<span class="tag">Call back</span>' : ''}<span class="muted">${l.id}</span></div>
+<div>${esc(reason(l))}</div><div class="muted">${esc(l.project || 'Project not known')} · ${esc(mask(l.budgetText) || (l.budget ? `${l.budget.max ?? l.budget.min + '+'} lakh` : 'Budget not known'))} · ${esc(l.channels.join(', '))} · ${esc(phone(l.phone))}${l.owner ? ` · ${l.owner}, due ${when(l.due)}` : ''}${l.followUp ? ` · follow up ${l.followUp}` : ''}</div>${extra}</div>`;
+const more = (n) => (n > ui.shown ? `<button data-do="more">Show more (${n - ui.shown} left)</button>` : '');
+const options = (list, value, all) => `<option value="">${all}</option>` + list.map((o) => `<option ${o === value ? 'selected' : ''}>${esc(o)}</option>`).join('');
+
+const screens = {
+  list(s) {
+    let leads = s.leads.filter((l) => l.result?.group !== 'Likely junk');
+    if (TEAM.includes(role())) leads = leads.filter((l) => l.owner === role());
+    if (ui.owner) leads = leads.filter((l) => l.owner === ui.owner);
+    if (ui.group) leads = leads.filter((l) => (l.result?.group || 'Unscored') === ui.group);
+    if (ui.project) leads = leads.filter((l) => l.project === ui.project);
+    const projects = [...new Set(s.leads.map((l) => l.project).filter(Boolean))].sort();
+    return `<div class="row card">${TEAM.includes(role()) ? '' : `<select data-set="owner">${options(TEAM, ui.owner, 'All owners')}</select>`}
+<select data-set="group">${options(['Genuine', 'Not now', 'Unscored'], ui.group, 'All groups')}</select><select data-set="project">${options(projects, ui.project, 'All projects')}</select>
+<span class="muted">${leads.length} leads, hottest first, then oldest</span></div>` + leads.slice(0, ui.shown).map((l) => card(l)).join('') + more(leads.length);
+  },
+  detail(s) {
+    const l = s.leads.find((x) => x.id === ui.lead);
+    if (!l) { ui.lead = null; return screens.list(s); }
+    const r = l.result || {};
+    const mine = !readOnly() && (isHead() || l.owner === role());
+    return `<button data-do="back">← Back</button>
+<div class="card"><div class="row"><strong>${esc(l.name)}</strong>${badge(l)}<span class="muted">${l.id} · ${esc(phone(l.phone))}</span></div>
+<p>${esc(reason(l))}</p><div class="muted">Confidence: ${conf(l)} · Owner: ${l.owner || 'Sales head'} · Due: ${when(l.due)} · Lead type: ${esc(r.lead_type || 'Not set')}</div>
+<p><strong>Brief</strong></p><pre>${esc(r.brief || 'No brief yet. It is written when the AI reads a Genuine lead.')}</pre>
+${r.suggested_reply ? `<p><strong>Suggested reply</strong></p><pre>${esc(r.suggested_reply)}</pre>${mine ? '<button data-do="copy">Copy reply</button>' : ''}` : ''}
+<p class="muted">Rules that fired: ${esc(l.signals?.join(', ') || 'none')}${l.removalRequested ? '. This person may have asked to be removed.' : ''}</p></div>
+<div class="card"><strong>Every channel touch (${l.touches.length})</strong>${l.touches.map((t) => `<p>${when(t.arrived)} · ${esc(t.channel)} · ${esc(t.campaign || t.handle)}<br><span class="muted">${esc(mask(t.message || t.budgetText || t.callStatus) || 'No message')}</span></p>`).join('')}</div>
+${mine ? `<div class="card"><strong>Tap an outcome</strong><div class="row">${OUTCOMES.map((o) => `<button data-outcome="${o}">${o}</button>`).join('')}<label class="muted">Call back date <input type="date" id="cbdate" min="${TODAY}"></label></div></div>
+<div class="card"><strong>Override</strong><div class="row"><select id="og"><option>Genuine</option><option>Not now</option><option>Likely junk</option></select><select id="op"><option>Hot</option><option selected>Warm</option><option>Cold</option></select></div>
+<p class="muted">Tap a reason to save the change:</p><div class="row">${WHY.map((w) => `<button data-why="${w}">${w}</button>`).join('')}</div></div>` : ''}
+${isHead() ? `<div class="card row"><strong>Sales head only</strong><input id="other" placeholder="Lead ID to merge, e.g. L-0002"><button data-do="merge">Merge</button>${l.touches.length > 1 ? '<button data-do="split">Split into separate leads</button>' : ''}</div>` : ''}
+<div class="card"><strong>Change history</strong>${l.history.map((h) => `<p class="muted">${when(h.at)} · ${esc(h.by)} · ${esc(h.text)}</p>`).join('') || '<p class="muted">No changes yet.</p>'}</div>
+<p class="muted">The AI will not delete or reject a lead, contact a buyer, or state a price, availability or approval that is not in the approved project sheet. People make every call and send every message.</p>`;
+  },
+  review(s) {
+    const junk = s.leads.filter((l) => l.result?.group === 'Likely junk' && !l.junkConfirmed);
+    const unsureLeads = s.leads.filter((l) => l.result?.needs_review === 'yes');
+    const removals = s.leads.filter((l) => l.removalRequested);
+    const byId = new Map(s.leads.map((l) => [l.id, l]));
+    const section = (t, n, html) => `<h3>${t} (${n})</h3>${html || '<p class="muted">Nothing here.</p>'}`;
+    return section('Likely junk', junk.length, junk.slice(0, ui.shown).map((l) => card(l, `<div class="row"><button data-restore="${l.id}">Restore</button><button data-junk="${l.id}">Confirm junk</button></div>`)).join('') + more(junk.length))
+      + section('Needs review', unsureLeads.length, unsureLeads.slice(0, ui.shown).map((l) => card(l)).join(''))
+      + section('Removal requests', removals.length, removals.map((l) => card(l, `<button data-remove="${l.id}">Complete removal</button>`)).join(''))
+      + section('Unsure merges', s.unsure.length, s.unsure.slice(0, 20).map((u) => `<div class="card">${[u.a, u.b].map((id) => { const l = byId.get(id); return `<div class="lead" data-open="${id}">${id} · ${esc(l.name)} · ${esc(l.project)} · ${esc(phone(l.phone))} · ${esc(l.channels.join(', '))}</div>`; }).join('')}<div class="muted">${esc(u.why)}</div><div class="row"><button data-merge="${u.a}|${u.b}">Merge</button><button data-reject="${u.a}|${u.b}">Not the same person</button></div></div>`).join('') + (s.unsure.length > 20 ? '<p class="muted">Showing the first 20.</p>' : ''));
+  },
+  report(s) {
+    const rows = report(s, ui.dim, ui.from, ui.to);
+    const per100 = (n, d) => (d ? (100 * n / d).toFixed(1) : '-');
+    const waiting = s.leads.filter((l) => l.callback && !l.outcomes.length).length;
+    const byId = new Map(s.leads.map((l) => [l.id, l]));
+    const match = !isHead() ? '' : !bookings.length ? '<p class="muted">Upload booking_register.xlsx with the other files to match bookings.</p>' : bookings.map((b) => {
+      const done = s.bookings.get(b.no);
+      const m = done ? null : suggestMatch(b, s.leads);
+      return `<div class="card row"><span>${esc(b.no)} · ${esc(b.name)} · ${esc(b.project)}</span>${done ? `<span class="tag">Matched to ${done} ${esc(byId.get(done)?.name)}</span>` : m ? `<span class="muted">Suggested: ${m.lead.id} ${esc(m.lead.name)} (${m.why})</span><button data-book="${esc(b.no)}|${m.lead.id}">Confirm</button>` : '<span class="muted">No matching lead found</span>'}</div>`;
+    }).join('');
+    return `<div class="card row"><select data-set="dim">${Object.keys(DIMENSIONS).map((d) => `<option ${d === ui.dim ? 'selected' : ''}>${d}</option>`).join('')}</select>
+<label>From <input type="date" data-set="from" value="${ui.from}"></label><label>To <input type="date" data-set="to" value="${ui.to}"></label></div>
+<div class="scroll"><table><tr><th>${esc(ui.dim)}</th><th>Leads</th><th>Read so far</th><th>Genuine per 100</th><th>Visits per 100</th><th>Bookings per 100</th></tr>
+${rows.map((r) => `<tr><td>${esc(r.key)}</td><td>${r.leads}</td><td>${r.scored}</td><td>${r.scored === r.leads ? per100(r.genuine, r.leads) : '-'}</td><td>${per100(r.visits, r.leads)}</td><td>${per100(r.bookings, r.leads)}</td></tr>`).join('')}</table></div>
+<p>Missed calls awaiting callback: <strong>${waiting}</strong></p><p class="muted">All 20 hoardings share one number, so calls cannot be split by hoarding. Genuine per 100 shows once every lead in a row has been read.</p>${isHead() ? '<h3>Match bookings</h3>' : ''}${match}`;
+  },
+};
+
+function render() {
+  const v = $('#view');
+  const tabs = data ? [['list', 'Lead list'], ...(isHead() ? [['review', 'Review pile']] : []), ...(TEAM.includes(role()) ? [] : [['report', 'Channel report']])] : [];
+  if (!tabs.some(([k]) => k === ui.tab)) ui.tab = 'list';
+  $('#tabs').innerHTML = tabs.map(([k, t]) => `<button class="${ui.tab === k && !ui.lead ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('') + (data ? `<button data-do="reset">Reset demo changes</button><span class="muted">Today in this prototype: 5 Dec 2026</span>` : '');
+  if (!data) {
+    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p>Choose the five channel files together. Add booking_register.xlsx to match bookings.</p><p class="muted">${Object.values(FILES).join(', ')}</p><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><p class="muted">Files are read in your browser. This prototype has no connection to any live Sampada system.</p></div>`;
+    $('#files').onchange = (e) => load([...e.target.files]);
+    return;
+  }
+  const s = deskState(data.leads, data.unsure, actions);
+  v.innerHTML = ui.lead ? screens.detail(s) : screens[ui.tab](s);
+}
+
+async function load(files) {
+  const find = (word) => files.find((f) => f.name.toLowerCase().includes(word));
+  const picked = { meta: find('meta'), google: find('google'), web: find('website'), call: find('call_log'), instagram: find('instagram') };
+  const missing = Object.entries(picked).filter(([, f]) => !f).map(([k]) => FILES[k]);
+  if (missing.length) return toast('Missing: ' + missing.join(', '));
+  try {
+    const inputs = {};
+    for (const [k, f] of Object.entries(picked)) inputs[k] = k === 'web' ? await f.arrayBuffer() : (await f.text()).replace(/^\uFEFF/, '');
+    data = run(window.XLSX, inputs);
+    bookings = find('booking') ? parseBookings(window.XLSX, await find('booking').arrayBuffer()) : [];
+    render();
+    toast(`Imported ${data.records.length} records as ${data.leads.length} people`);
+  } catch (e) { console.error(e); toast('Could not read the files. Check that they are the original exports.'); }
+}
+
+document.addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { ui[k] = e.target.value; ui.shown = 50; render(); } });
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab],[data-open],[data-do],[data-outcome],[data-why],[data-restore],[data-junk],[data-remove],[data-merge],[data-reject],[data-book]');
+  if (!t) return;
+  const d = t.dataset, id = ui.lead;
+  if (d.restore) return act({ type: 'override', id: d.restore, group: 'Genuine', priority: 'Warm', why: 'Restored from review pile' });
+  if (d.junk) return act({ type: 'confirmJunk', id: d.junk });
+  if (d.remove) return confirm('Remove this person from the lead desk?') && act({ type: 'remove', id: d.remove });
+  if (d.merge) { const [a, b] = d.merge.split('|'); return act({ type: 'merge', id: a, other: b }); }
+  if (d.reject) { const [a, b] = d.reject.split('|'); return act({ type: 'rejectMerge', id: a, other: b }); }
+  if (d.book) { const [booking, lead] = d.book.split('|'); return act({ type: 'booking', booking, id: lead }); }
+  if (d.open) { ui.lead = d.open; scrollTo(0, 0); }
+  if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.shown = 50; }
+  if (d.do === 'back') ui.lead = null;
+  if (d.do === 'more') ui.shown += 50;
+  if (d.do === 'reset') { actions = []; try { localStorage.removeItem('sld-actions'); } catch {} }
+  if (d.do === 'copy') return navigator.clipboard.writeText(document.querySelectorAll('pre')[1].textContent).then(() => toast('Copied. Nothing was sent.'));
+  if (d.do === 'split') return act({ type: 'split', id });
+  if (d.do === 'merge') {
+    const other = $('#other').value.trim().toUpperCase();
+    const known = deskState(data.leads, data.unsure, actions).leads.some((l) => l.id === other);
+    return known && other !== id ? act({ type: 'merge', id, other }) : toast('Enter another lead ID that exists');
+  }
+  if (d.outcome) {
+    const date = d.outcome === 'Call back' ? $('#cbdate').value : '';
+    if (d.outcome === 'Call back' && !date) return toast('Pick the call back date first');
+    act({ type: 'outcome', id, outcome: d.outcome, date });
+    return toast('Outcome saved');
+  }
+  if (d.why) { act({ type: 'override', id, group: $('#og').value, priority: $('#op').value, why: d.why }); return toast('Change saved'); }
+  render();
+});
+render();
