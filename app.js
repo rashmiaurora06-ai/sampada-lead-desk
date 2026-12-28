@@ -1,5 +1,7 @@
 import { run, FILES } from './lib/pipeline.js';
 import { TEAM, TODAY, DIMENSIONS, deskState, report, parseBookings, suggestMatch } from './lib/desk.js';
+import { buildRecord, recordKey } from './lib/scoring.js';
+import { loadScores, saveScore } from './lib/cache.js';
 
 const OUTCOMES = ['No answer', 'Visit planned', 'Booking in progress', 'Booked', 'Not interested', 'Wrong number', 'Broker', 'Call back'];
 const WHY = ['Real buyer', 'Broker or vendor', 'Wrong or fake number', 'Budget or project fit', 'Buying later', 'Other'];
@@ -33,17 +35,65 @@ $('#role').value = 'Sales head';
 $('#role').onchange = () => { ui.lead = null; ui.tab = 'list'; ui.shown = 50; render(); };
 $('#lang').onchange = () => render();
 
-const reason = (l) => (l.result ? RULE_TEXT[l.result.reason]?.[$('#lang').value] || l.result.reason : 'Unscored: the AI has not read this lead yet');
+const translated = (r, field) => r[`${field}_${$('#lang').value}`] || r[field];
+const reason = (l) => (l.result ? RULE_TEXT[l.result.reason]?.[$('#lang').value] || translated(l.result, 'reason') : 'Unscored: the AI has not read this lead yet');
 const badge = (l) => {
   const r = l.result;
   if (!r) return '<span class="tag">Unscored</span>';
   return `<span class="tag ${r.group === 'Likely junk' ? 'junk' : esc(r.priority || '')}">${esc(r.group)}${r.priority ? ' · ' + esc(r.priority) : ''}</span>${r.needs_review === 'yes' ? ' <span class="tag review">Needs review</span>' : ''}`;
 };
 const conf = (l) => (l.result?.confidence == null ? 'Not scored' : l.result.confidence >= 0.85 ? 'High' : l.result.confidence >= 0.75 ? 'Medium' : 'Low');
-const card = (l, extra = '') => `<div class="card lead" data-open="${l.id}"><div class="row"><strong>${esc(l.name)}</strong>${badge(l)}${l.callback ? '<span class="tag">Call back</span>' : ''}<span class="muted">${l.id}</span></div>
+const card = (l, extra = '') => `<div class="card lead" data-open="${l.id}"><div class="row"><strong>${esc(l.name)}</strong>${badge(l)}${l.callback ? '<span class="tag">Call back</span>' : ''}${l.result?.redirect_from ? `<span class="tag">Redirected from ${esc(l.result.redirect_from)}</span>` : ''}<span class="muted">${l.id}</span></div>
 <div>${esc(reason(l))}</div><div class="muted">${esc(l.project || 'Project not known')} · ${esc(mask(l.budgetText) || (l.budget ? `${l.budget.max ?? l.budget.min + '+'} lakh` : 'Budget not known'))} · ${esc(l.channels.join(', '))} · ${esc(phone(l.phone))}${l.owner ? ` · ${l.owner}, due ${when(l.due)}` : ''}${l.followUp ? ` · follow up ${l.followUp}` : ''}</div>${extra}</div>`;
 const more = (n) => (n > ui.shown ? `<button data-do="more">Show more (${n - ui.shown} left)</button>` : '');
 const options = (list, value, all) => `<option value="">${all}</option>` + list.map((o) => `<option ${o === value ? 'selected' : ''}>${esc(o)}</option>`).join('');
+
+// AI sorting: five leads per request, two requests at a time.
+let ai = { running: false, done: 0, total: 0, cost: 0, error: '', pass: '' };
+const waiting = () => data.leads.filter((l) => !l.result);
+function aiPanel() {
+  const left = waiting().length;
+  const status = `${data.leads.filter((l) => l.result?.decidedBy === 'model').length} read by AI, ${left} waiting. Cost this session: $${ai.cost.toFixed(2)}`;
+  const controls = ai.running ? `<span>Reading ${ai.done} of ${ai.total}…</span><button data-do="stop">Stop</button>`
+    : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button class="primary" data-do="score25">Read 25 leads</button><button data-do="scoreall">Read all ${left}</button>` : '';
+  return `<div class="card"><div class="row"><strong>AI sorting</strong>${controls}</div><div class="muted">${status}</div>${ai.error ? `<div role="alert">${esc(ai.error)}</div>` : ''}</div>`;
+}
+async function scoreLeads(limit) {
+  ai.pass = $('#pass').value;
+  if (!ai.pass) return toast('Enter the passcode first');
+  const run = data;
+  const queue = waiting().slice(0, limit).map((lead) => ({ lead, record: buildRecord(lead) }));
+  Object.assign(ai, { running: true, done: 0, total: queue.length, error: '' });
+  render();
+  const worker = async () => {
+    while (ai.running && queue.length && data === run) {
+      const batch = queue.splice(0, 5);
+      try {
+        const res = await fetch('/api/score', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ passcode: ai.pass, records: batch.map((b) => b.record) }) });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || `The AI service is not reachable (${res.status}). It runs only on the Vercel link.`);
+        body.results.forEach((out, i) => {
+          if (out.error) { ai.error = `Some leads stay Unscored: ${out.error}`; return; }
+          const { lead, record } = batch[i];
+          apply(lead, out.result);
+          ai.cost += out.cost;
+          saveScore(recordKey(record), out.result);
+        });
+        if (body.results.every((o) => o.error)) throw new Error(`Stopped: ${body.results[0].error}`);
+      } catch (e) { ai.error = e.message; ai.running = false; }
+      ai.done += batch.length;
+      // Leave the screen alone while someone is working on a lead or typing.
+      if (!ui.lead && ui.tab === 'list' && !['INPUT', 'SELECT'].includes(document.activeElement?.tagName)) render();
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  ai.running = false;
+  render();
+}
+function apply(lead, result) {
+  lead.result = result;
+  if (result.project) lead.project = result.project;
+}
 
 const screens = {
   list(s) {
@@ -53,7 +103,7 @@ const screens = {
     if (ui.group) leads = leads.filter((l) => (l.result?.group || 'Unscored') === ui.group);
     if (ui.project) leads = leads.filter((l) => l.project === ui.project);
     const projects = [...new Set(s.leads.map((l) => l.project).filter(Boolean))].sort();
-    return `<div class="row card">${TEAM.includes(role()) ? '' : `<select data-set="owner">${options(TEAM, ui.owner, 'All owners')}</select>`}
+    return (isHead() ? aiPanel() : '') + `<div class="row card">${TEAM.includes(role()) ? '' : `<select data-set="owner">${options(TEAM, ui.owner, 'All owners')}</select>`}
 <select data-set="group">${options(['Genuine', 'Not now', 'Unscored'], ui.group, 'All groups')}</select><select data-set="project">${options(projects, ui.project, 'All projects')}</select>
 <span class="muted">${leads.length} leads, hottest first, then oldest</span></div>` + leads.slice(0, ui.shown).map((l) => card(l)).join('') + more(leads.length);
   },
@@ -65,8 +115,8 @@ const screens = {
     return `<button data-do="back">← Back</button>
 <div class="card"><div class="row"><strong>${esc(l.name)}</strong>${badge(l)}<span class="muted">${l.id} · ${esc(phone(l.phone))}</span></div>
 <p>${esc(reason(l))}</p><div class="muted">Confidence: ${conf(l)} · Owner: ${l.owner || 'Sales head'} · Due: ${when(l.due)} · Lead type: ${esc(r.lead_type || 'Not set')}</div>
-<p><strong>Brief</strong></p><pre>${esc(r.brief || 'No brief yet. It is written when the AI reads a Genuine lead.')}</pre>
-${r.suggested_reply ? `<p><strong>Suggested reply</strong></p><pre>${esc(r.suggested_reply)}</pre>${mine ? '<button data-do="copy">Copy reply</button>' : ''}` : ''}
+<p><strong>Brief</strong></p><pre>${esc(translated(r, 'brief') || 'No brief yet. It is written when the AI reads a Genuine lead.')}</pre>
+${r.suggested_reply ? `<p><strong>Suggested reply</strong></p><pre id="reply">${esc(r.suggested_reply)}</pre>${mine ? '<button data-do="copy">Copy reply</button>' : ''}` : ''}
 <p class="muted">Rules that fired: ${esc(l.signals?.join(', ') || 'none')}${l.removalRequested ? '. This person may have asked to be removed.' : ''}</p></div>
 <div class="card"><strong>Every channel touch (${l.touches.length})</strong>${l.touches.map((t) => `<p>${when(t.arrived)} · ${esc(t.channel)} · ${esc(t.campaign || t.handle)}<br><span class="muted">${esc(mask(t.message || t.budgetText || t.callStatus) || 'No message')}</span></p>`).join('')}</div>
 ${mine ? `<div class="card"><strong>Tap an outcome</strong><div class="row">${OUTCOMES.map((o) => `<button data-outcome="${o}">${o}</button>`).join('')}<label class="muted">Call back date <input type="date" id="cbdate" min="${TODAY}"></label></div></div>
@@ -128,6 +178,11 @@ async function load(files) {
     const inputs = {};
     for (const [k, f] of Object.entries(picked)) inputs[k] = k === 'web' ? await f.arrayBuffer() : (await f.text()).replace(/^\uFEFF/, '');
     data = run(window.XLSX, inputs);
+    const saved = await loadScores();
+    for (const lead of data.leads) {
+      const hit = !lead.result && saved.get(recordKey(buildRecord(lead)));
+      if (hit) apply(lead, hit);
+    }
     bookings = find('booking') ? parseBookings(window.XLSX, await find('booking').arrayBuffer()) : [];
     render();
     toast(`Imported ${data.records.length} records as ${data.leads.length} people`);
@@ -147,10 +202,13 @@ document.addEventListener('click', (e) => {
   if (d.book) { const [booking, lead] = d.book.split('|'); return act({ type: 'booking', booking, id: lead }); }
   if (d.open) { ui.lead = d.open; scrollTo(0, 0); }
   if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.shown = 50; }
+  if (d.do === 'score25') return scoreLeads(25);
+  if (d.do === 'scoreall') return confirm(`Read all ${waiting().length} leads? This uses your API credits and takes a while. Keep this tab open.`) && scoreLeads(Infinity);
+  if (d.do === 'stop') ai.running = false;
   if (d.do === 'back') ui.lead = null;
   if (d.do === 'more') ui.shown += 50;
   if (d.do === 'reset') { actions = []; try { localStorage.removeItem('sld-actions'); } catch {} }
-  if (d.do === 'copy') return navigator.clipboard.writeText(document.querySelectorAll('pre')[1].textContent).then(() => toast('Copied. Nothing was sent.'));
+  if (d.do === 'copy') return navigator.clipboard.writeText($('#reply').textContent).then(() => toast('Copied. Nothing was sent.'));
   if (d.do === 'split') return act({ type: 'split', id });
   if (d.do === 'merge') {
     const other = $('#other').value.trim().toUpperCase();
