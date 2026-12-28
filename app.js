@@ -6,6 +6,8 @@ import { loadScores, saveScore } from './lib/cache.js';
 const OUTCOMES = ['No answer', 'Visit planned', 'Booking in progress', 'Booked', 'Not interested', 'Wrong number', 'Broker', 'Call back'];
 const WHY = ['Real buyer', 'Broker or vendor', 'Wrong or fake number', 'Budget or project fit', 'Buying later', 'Other'];
 const RULE_TEXT = {
+  'Test entry from the ad form, not a real person': { gu: 'જાહેરાત ફોર્મની ટેસ્ટ એન્ટ્રી, ખરી વ્યક્તિ નથી', hi: 'विज्ञापन फ़ॉर्म की टेस्ट एंट्री, कोई असली व्यक्ति नहीं' },
+  'Fake number and no other way to reach them': { gu: 'ખોટો નંબર છે અને સંપર્કનો બીજો કોઈ રસ્તો નથી', hi: 'नंबर नकली है और संपर्क का कोई और तरीका नहीं' },
   'Missed call, nothing else known yet': { gu: 'મિસ્ડ કૉલ, હજુ બીજી કોઈ માહિતી નથી', hi: 'मिस्ड कॉल, अभी और कोई जानकारी नहीं' },
   'Valid contact, nothing else known yet': { gu: 'સંપર્ક સાચો છે, હજુ બીજી કોઈ માહિતી નથી', hi: 'संपर्क सही है, अभी और कोई जानकारी नहीं' },
   'No usable number and nothing else to go on': { gu: 'કોઈ ઉપયોગી નંબર નથી અને બીજી કોઈ માહિતી નથી', hi: 'कोई काम का नंबर नहीं और कोई जानकारी नहीं' },
