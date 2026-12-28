@@ -56,7 +56,8 @@ function aiPanel() {
   const status = `${data.leads.filter((l) => l.result?.decidedBy === 'model').length} read by AI, ${left} waiting. Cost this session: $${ai.cost.toFixed(2)}`;
   const controls = ai.running ? `<span>Reading ${ai.done} of ${ai.total}…</span><button data-do="stop">Stop</button>`
     : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button class="primary" data-do="score25">Read 25 leads</button><button data-do="scoreall">Read all ${left}</button>` : '';
-  return `<div class="card"><div class="row"><strong>AI sorting</strong>${controls}</div><div class="muted">${status}</div>${ai.error ? `<div role="alert">${esc(ai.error)}</div>` : ''}</div>`;
+  const save = !ai.running && data.leads.some((l) => l.result?.decidedBy === 'model') ? '<button data-do="export">Save AI results for demo</button>' : '';
+  return `<div class="card"><div class="row"><strong>AI sorting</strong>${controls}${save}</div><div class="muted">${status}</div>${ai.error ? `<div role="alert">${esc(ai.error)}</div>` : ''}</div>`;
 }
 async function scoreLeads(limit) {
   ai.pass = $('#pass').value;
@@ -161,7 +162,8 @@ function render() {
   if (!tabs.some(([k]) => k === ui.tab)) ui.tab = 'list';
   $('#tabs').innerHTML = tabs.map(([k, t]) => `<button class="${ui.tab === k && !ui.lead ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('') + (data ? `<button data-do="reset">Reset demo changes</button><span class="muted">Today in this prototype: 5 Dec 2026</span>` : '');
   if (!data) {
-    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p>Choose the five channel files together. Add booking_register.xlsx to match bookings.</p><p class="muted">${Object.values(FILES).join(', ')}</p><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><p class="muted">Files are read in your browser. This prototype has no connection to any live Sampada system.</p></div>`;
+    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p>Choose the five channel files together. Add booking_register.xlsx to match bookings.</p><p class="muted">${Object.values(FILES).join(', ')}</p><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><p class="muted">Files are read in your browser. This prototype has no connection to any live Sampada system.</p></div>
+<div class="card"><h2>Or try the demo</h2><p>Loads the fictional course dataset in one click. No passcode needed.</p><button class="primary" data-do="demo">Load demo</button></div>`;
     $('#files').onchange = (e) => load([...e.target.files]);
     return;
   }
@@ -169,7 +171,29 @@ function render() {
   v.innerHTML = ui.lead ? screens.detail(s) : screens[ui.tab](s);
 }
 
-async function load(files) {
+// One click demo: the course files that ship with the app, plus saved AI answers if there are any.
+async function loadDemo() {
+  toast('Loading the demo…');
+  try {
+    const files = await Promise.all([...Object.values(FILES), 'booking_register.xlsx'].map(async (name) => {
+      const res = await fetch(`sample-data/${name}`);
+      if (!res.ok) throw new Error(name);
+      return new File([await res.blob()], name);
+    }));
+    const res = await fetch('demo-scores.json');
+    await load(files, res.ok ? await res.json() : {});
+  } catch (e) { console.error(e); toast('The demo files could not be loaded'); }
+}
+function exportScores() {
+  const out = Object.fromEntries(data.leads.filter((l) => l.result?.decidedBy === 'model').map((l) => [recordKey(l.key), l.result]));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
+  a.download = 'demo-scores.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function load(files, shipped = {}) {
   const find = (word) => files.find((f) => f.name.toLowerCase().includes(word));
   const picked = { meta: find('meta'), google: find('google'), web: find('website'), call: find('call_log'), instagram: find('instagram') };
   const missing = Object.entries(picked).filter(([, f]) => !f).map(([k]) => FILES[k]);
@@ -180,7 +204,10 @@ async function load(files) {
     data = run(window.XLSX, inputs);
     const saved = await loadScores();
     for (const lead of data.leads) {
-      const hit = !lead.result && saved.get(recordKey(buildRecord(lead)));
+      if (lead.result) continue;
+      lead.key = buildRecord(lead);
+      const k = recordKey(lead.key);
+      const hit = saved.get(k) || shipped[k];
       if (hit) apply(lead, hit);
     }
     bookings = find('booking') ? parseBookings(window.XLSX, await find('booking').arrayBuffer()) : [];
@@ -202,6 +229,8 @@ document.addEventListener('click', (e) => {
   if (d.book) { const [booking, lead] = d.book.split('|'); return act({ type: 'booking', booking, id: lead }); }
   if (d.open) { ui.lead = d.open; scrollTo(0, 0); }
   if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.shown = 50; }
+  if (d.do === 'demo') return loadDemo();
+  if (d.do === 'export') return exportScores();
   if (d.do === 'score25') return scoreLeads(25);
   if (d.do === 'scoreall') return confirm(`Read all ${waiting().length} leads? This uses your API credits and takes a while. Keep this tab open.`) && scoreLeads(Infinity);
   if (d.do === 'stop') ai.running = false;

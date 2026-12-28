@@ -14,6 +14,9 @@ Sampada Developers is fictional and all data here is synthetic.
     python3 -m http.server 8000
 Open http://localhost:8000 and choose the files from sample-data.
 
+## Demo
+Click **Load demo** to load the fictional course dataset without choosing files. Saved AI answers are read from `demo-scores.json` when present.
+
 ## AI sorting
 Set two environment variables in Vercel, then redeploy: `ANTHROPIC_API_KEY` and `APP_PASSCODE` (any long phrase you choose).
 Sign in as Sales head, enter the passcode and read 25 leads first. It works only on the deployed link.

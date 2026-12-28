@@ -1,3 +1,4 @@
-sample-data/
 scripts/
 node_modules/
+sample-data/DATA_DICTIONARY.md
+sample-data/projects_and_pricing.xlsx
