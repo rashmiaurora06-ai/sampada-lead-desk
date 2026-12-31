@@ -6,7 +6,8 @@ Sampada Developers is fictional and all data here is synthetic.
 ## Status
 - Built: import of the five channel files, phone cleaning, merging, rules, the four screens and AI sorting.
 - Real: import, merging, rules and model calls. Claude Haiku 5.5 reads each lead; low confidence goes to Claude Sonnet 5.6.
-- Not built yet: the seven test cases and the accuracy script.
+- The seven test cases from PRD 17.5 run on the /tests.html page.
+- Not built yet: the accuracy script and hand labelled set (PRD 17.6).
 - Simulated: login (role switch) and sending. Nothing is sent to anyone.
 - Changes such as overrides and outcomes are kept in your browser only.
 
@@ -21,6 +22,10 @@ Click **Load demo** to load the fictional course dataset without choosing files.
 Set two environment variables in Vercel, then redeploy: `ANTHROPIC_API_KEY` and `APP_PASSCODE` (any long phrase you choose).
 Sign in as Sales head, enter the passcode and read 25 leads first. It works only on the deployed link.
 The model is never sent the name, phone, email or handle. Answers are cached in the browser.
+
+## Test cases
+Open `/tests.html` on the deployed link, enter the passcode and click **Run the seven tests**. Six use live AI calls, and the model failure case runs with the AI off.
+`node scripts/tests.js` checks the code around the AI with a stand-in answer, so it does not measure the AI.
 
 ## Run the check
     npm install

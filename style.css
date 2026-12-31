@@ -19,3 +19,4 @@ th,td{border:1px solid #dde2e8;padding:6px 8px;text-align:left}
 .scroll{overflow-x:auto}
 pre{white-space:pre-wrap;font:inherit;margin:0}
 #toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#17202a;color:#fff;border-radius:8px;padding:8px 14px;display:none}
+.tag.pass { background: #d9f2dd; color: #14532d; }

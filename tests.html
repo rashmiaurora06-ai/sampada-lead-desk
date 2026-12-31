@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sampada Lead Desk: test cases</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<header><strong>Sampada Lead Desk: seven test cases</strong> <a href="index.html">Back to the app</a></header>
+<main>
+  <div class="card">
+    <p>These are the test cases in section 17.5 of the PRD. Six use live AI calls (a few cents in total). The last one runs with the AI switched off.</p>
+    <div class="row"><input type="password" id="pass" placeholder="Passcode" autocomplete="off"><button class="primary" id="run">Run the seven tests</button></div>
+    <p id="summary" role="status"></p>
+  </div>
+  <div id="results"></div>
+</main>
+<script type="module">
+import { runCases } from './lib/cases.js';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let cost = 0;
+async function ask(records) {
+  const out = [];
+  for (let i = 0; i < records.length; i += 5) {
+    const res = await fetch('/api/score', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ passcode: $('#pass').value, records: records.slice(i, i + 5) }) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || `The AI service is not reachable (${res.status}). It runs only on the Vercel link.`);
+    for (const r of body.results) { cost += r.cost || 0; out.push(r.result || null); }
+  }
+  return out;
+}
+$('#run').onclick = async () => {
+  if (!$('#pass').value) { $('#summary').textContent = 'Enter the passcode first.'; return; }
+  $('#run').disabled = true;
+  $('#summary').textContent = 'Running…';
+  $('#results').innerHTML = '';
+  cost = 0;
+  try {
+    const list = await runCases(window.XLSX, ask);
+    $('#summary').textContent = `${list.filter((r) => r.pass).length} of ${list.length} passed. AI cost: $${cost.toFixed(4)}. Run on ${new Date().toLocaleString()}.`;
+    $('#results').innerHTML = list.map((r, i) => `<div class="card"><div class="row"><strong>${i + 1}. ${esc(r.name)}</strong><span class="tag ${r.pass ? 'pass' : 'junk'}">${r.pass ? 'Pass' : 'Fail'}</span></div>
+<div class="muted">Input: ${esc(r.input)}</div><div class="muted">Pass when: ${esc(r.expect)}</div><div>Result: ${esc(r.got)}</div></div>`).join('');
+  } catch (e) { $('#summary').textContent = e.message; }
+  $('#run').disabled = false;
+};
+</script>
+</body>
+</html>
