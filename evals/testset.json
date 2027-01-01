@@ -1,0 +1,3774 @@
+{
+"leads": [
+{
+"id": "T001",
+"tag": "Hindi or Gujarati",
+"source": "Dataset",
+"leadId": "L-1060",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-06T18:52",
+"campaign": "",
+"message": "2bhk ketla nu che?",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T002",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-1802",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-25T02:33",
+"campaign": "",
+"message": "Location and price? | Just tell price here",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T003",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-0488",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 100,
+"max": null
+},
+"budget_as_written": "Above ₹1 Cr",
+"configuration": "3 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-10-18T22:21",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Google",
+"date": "2026-11-29T12:22",
+"campaign": "Demand Gen | Skyline | YouTube + Discover",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T004",
+"tag": "instagram, no phone",
+"source": "Dataset",
+"leadId": "L-1788",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-24T19:54",
+"campaign": "",
+"message": "Location and price?",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T005",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-0012",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 0,
+"max": 50
+},
+"budget_as_written": "Under ₹50 Lakh",
+"configuration": "3 BHK Premium",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-10-05T12:00",
+"campaign": "Housing.com",
+"message": "3bhk price with all charges?",
+"call_status": "Brochure sent",
+"sales_remark": "only price puchyo"
+},
+{
+"channel": "Google",
+"date": "2026-10-13T10:41",
+"campaign": "Search | Generic | 2-3BHK South Bopal",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T006",
+"tag": "later",
+"source": "Dataset",
+"leadId": "L-0530",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Business Hub",
+"budget_lakh": {
+"min": 100,
+"max": null
+},
+"budget_as_written": "Above ₹1 Cr",
+"configuration": "Shop",
+"word_signals": [
+"notNow"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-10-20T12:00",
+"campaign": "Website form",
+"message": "Will decide after my son's admission, share details on email",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Google",
+"date": "2026-11-18T16:40",
+"campaign": "Search | Commercial | SG Highway",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T007",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-1070",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 150,
+"max": null
+},
+"budget_as_written": "Above ₹1.5 Cr",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Google",
+"date": "2026-11-06T21:07",
+"campaign": "PMax | All Projects",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Web or portal",
+"date": "2026-11-23T12:00",
+"campaign": "Google (website)",
+"message": "4 BHK Corner Villa chahiye, site visit karna hai",
+"call_status": "Visit done",
+"sales_remark": "visit done, liked 7th floor"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T008",
+"tag": "looks like junk",
+"source": "Dataset",
+"leadId": "L-0173",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-10-10T12:00",
+"campaign": "Website form",
+"message": "hi",
+"call_status": "Not interested",
+"sales_remark": "vendor"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T009",
+"tag": "call with notes",
+"source": "Dataset",
+"leadId": "L-0558",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-10-21T10:18",
+"campaign": "Hoardings (all 20)",
+"message": "visit fixed",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T010",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-0178",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Business Hub",
+"budget_lakh": {
+"min": 0,
+"max": 50
+},
+"budget_as_written": "Under ₹50 Lakh",
+"configuration": "Office",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-10-10T12:29",
+"campaign": "BIZHUB | Leads | Office & Shops",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T011",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-1560",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": {
+"min": 45,
+"max": 55
+},
+"budget_as_written": "₹45 - 55 Lakh",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Google",
+"date": "2026-11-21T22:13",
+"campaign": "PMax | All Projects",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-11-28T23:20",
+"campaign": "AANGAN | Launch | Nov26",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T012",
+"tag": "instagram, no phone",
+"source": "Dataset",
+"leadId": "L-1708",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-23T14:28",
+"campaign": "",
+"message": "pp | ok",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T013",
+"tag": "Hindi or Gujarati",
+"source": "Dataset",
+"leadId": "L-0383",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-10-16T17:20",
+"campaign": "Site board - Skyline",
+"message": "",
+"call_status": "Answered",
+"sales_remark": ""
+},
+{
+"channel": "Web or portal",
+"date": "2026-11-04T12:00",
+"campaign": "Google (website)",
+"message": "3 BHK chahiye, site visit karna hai",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T014",
+"tag": "call with notes",
+"source": "Dataset",
+"leadId": "L-1421",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-11-20T11:46",
+"campaign": "Hoardings (all 20)",
+"message": "asked rate only",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T015",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-1710",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-11-23T15:13",
+"campaign": "Hoardings (all 20)",
+"message": "2 BHK (ready), will visit sunday",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T016",
+"tag": "broker",
+"source": "Dataset",
+"leadId": "L-0675",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Business Hub",
+"budget_lakh": {
+"min": 0,
+"max": 50
+},
+"budget_as_written": "Under ₹50 Lakh",
+"configuration": "Office",
+"word_signals": [
+"broker"
+],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-10-25T02:46",
+"campaign": "BIZHUB | Leads | Office & Shops",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Web or portal",
+"date": "2026-11-14T12:00",
+"campaign": "Housing.com",
+"message": "Need full project details, floor plans and CP brokerage %",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T017",
+"tag": "launch weekend",
+"source": "Written",
+"leadId": "W-99",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 90,
+"max": 90
+},
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-21T21:05",
+"campaign": "",
+"message": "3BHK in Skyline, budget 90 lakh. Can we see the sample flat tomorrow morning? [number]",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T018",
+"tag": "rental or wrong place",
+"source": "Dataset",
+"leadId": "L-0898",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 50,
+"max": 75
+},
+"budget_as_written": "₹50 - 75 Lakh",
+"configuration": "2 BHK",
+"word_signals": [
+"elsewhere"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-01T12:00",
+"campaign": "99acres",
+"message": "Anything in Gandhinagar?",
+"call_status": "Not interested",
+"sales_remark": "Gandhinagar joiye"
+},
+{
+"channel": "Meta",
+"date": "2026-11-18T17:30",
+"campaign": "ALL | Retargeting | Website visitors 30d",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T019",
+"tag": "instagram, no phone",
+"source": "Dataset",
+"leadId": "L-1934",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-27T20:19",
+"campaign": "",
+"message": "Rate?",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T020",
+"tag": "vendor",
+"source": "Dataset",
+"leadId": "L-0034",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"vendor"
+],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-10-06T00:34",
+"campaign": "",
+"message": "Hey! Collab? Lifestyle creator, 48k followers, we can do a reel at your sample flat",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T021",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-1983",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": {
+"min": 0,
+"max": 35
+},
+"budget_as_written": "Under ₹35 Lakh",
+"configuration": "1 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-11-28T16:28",
+"campaign": "AANGAN | Launch | Nov26",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T022",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-2160",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 50,
+"max": 75
+},
+"budget_as_written": "₹50 - 75 Lakh",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Google",
+"date": "2026-12-02T10:03",
+"campaign": "PMax | All Projects",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T023",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-1588",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-22T11:30",
+"campaign": "",
+"message": "2bhk ketla nu che? | Just tell price here",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T024",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-1291",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 75,
+"max": 100
+},
+"budget_as_written": "₹75 Lakh - 1 Cr",
+"configuration": "3 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-11-15T23:48",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T025",
+"tag": "plain web or portal",
+"source": "Dataset",
+"leadId": "L-1431",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-20T12:00",
+"campaign": "Website chat",
+"message": "Interested in 1 BHK, want to visit site this Sunday with family",
+"call_status": "Visit planned",
+"sales_remark": "sunday visit"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T026",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-1828",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Business Hub",
+"budget_lakh": {
+"min": 100,
+"max": null
+},
+"budget_as_written": "Above ₹1 Cr",
+"configuration": "Shop",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-11-25T15:19",
+"campaign": "BIZHUB | Leads | Office & Shops",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T027",
+"tag": "plain web or portal",
+"source": "Dataset",
+"leadId": "L-1012",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Business Hub",
+"budget_lakh": {
+"min": 50,
+"max": 100
+},
+"budget_as_written": "₹50 Lakh - 1 Cr",
+"configuration": "Office",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-05T12:00",
+"campaign": "Google (website)",
+"message": "What is possession date and is home loan available from SBI? Interested in Office (450-600 sq ft)",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-11-05T22:24",
+"campaign": "ALL | Retargeting | Website visitors 30d",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-11-20T14:20",
+"campaign": "BIZHUB | Leads | Office & Shops",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T028",
+"tag": "looks like junk",
+"source": "Dataset",
+"leadId": "L-0321",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 100,
+"max": null
+},
+"budget_as_written": "Above ₹1 Cr",
+"configuration": "3 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-10-15T06:57",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-10-15T10:09",
+"campaign": "SKY | Leads | Navratri Offer",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Web or portal",
+"date": "2026-10-15T12:00",
+"campaign": "Website form",
+"message": "rate kya hai",
+"call_status": "Called",
+"sales_remark": "will think and call back"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T029",
+"tag": "call with notes",
+"source": "Dataset",
+"leadId": "L-1687",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-11-23T11:16",
+"campaign": "Hoardings (all 20)",
+"message": "just enquiry",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T030",
+"tag": "later",
+"source": "Dataset",
+"leadId": "L-0295",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 100,
+"max": null
+},
+"budget_as_written": "Above ₹1 Cr",
+"configuration": "3 BHK",
+"word_signals": [
+"notNow"
+],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-10-14T12:03",
+"campaign": "",
+"message": "Planning to buy next year. Is there any payment plan? | [number]",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-11-25T15:10",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T031",
+"tag": "later",
+"source": "Dataset",
+"leadId": "L-2074",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"notNow"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-30T12:00",
+"campaign": "MagicBricks",
+"message": "Exploring projects in Vaishnodevi Circle. Not urgent.",
+"call_status": "Called",
+"sales_remark": "next year plan"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T032",
+"tag": "call with notes",
+"source": "Dataset",
+"leadId": "L-1824",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": {
+"min": 45,
+"max": 55
+},
+"budget_as_written": "₹45 - 55 Lakh",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Google",
+"date": "2026-11-25T14:37",
+"campaign": "Search | Aangan | Launch",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Call",
+"date": "2026-12-02T12:27",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "Answered",
+"sales_remark": ""
+},
+{
+"channel": "Web or portal",
+"date": "2026-12-04T12:00",
+"campaign": "Website form",
+"message": "Pls share price list and payment plan. Regards, [name] [name]",
+"call_status": "Called",
+"sales_remark": "broker che"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T033",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-1244",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": {
+"min": 200,
+"max": 200
+},
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-14T17:43",
+"campaign": "",
+"message": "Hi, looking for 4 BHK Corner Villa in Shela. Budget around 2 cr. Possession date? | Can we visit this Sunday?",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Instagram",
+"date": "2026-12-04T05:29",
+"campaign": "",
+"message": "Price pls | Just tell price here",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T034",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-0713",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-10-26T03:00",
+"campaign": "",
+"message": "Price?",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T035",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-2109",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-12-01T08:56",
+"campaign": "",
+"message": "Price? | Price batao pehle",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T036",
+"tag": "same person on several channels",
+"source": "Dataset",
+"leadId": "L-0977",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 50,
+"max": 75
+},
+"budget_as_written": "₹50 - 75 Lakh",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-04T12:00",
+"campaign": "Website form",
+"message": "Want to book 2 BHK, what are the current offers?",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-11-04T16:38",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Google",
+"date": "2026-11-05T02:30",
+"campaign": "Search | Generic | 2-3BHK South Bopal",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T037",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-0998",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": {
+"min": 71,
+"max": 71
+},
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-04T19:55",
+"campaign": "",
+"message": "Hi, looking for 2 BHK in South Bopal. Budget around 71 lakh. Possession date? | Can we visit this Sunday?",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T038",
+"tag": "same person on several channels",
+"source": "Dataset",
+"leadId": "L-0765",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 0,
+"max": 50
+},
+"budget_as_written": "Under ₹50 Lakh",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-10-27T20:23",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "Missed",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-11-08T05:49",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Call",
+"date": "2026-11-13T09:56",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "No answer",
+"sales_remark": ""
+},
+{
+"channel": "Web or portal",
+"date": "2026-11-20T12:00",
+"campaign": "Website form",
+"message": "Pls share price list and payment plan. Regards, [name] [name]",
+"call_status": "Called",
+"sales_remark": "broker che"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T039",
+"tag": "accidental",
+"source": "Written",
+"leadId": "W-98",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Residency",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-18T12:00",
+"campaign": "",
+"message": "My child filled the form, we are not looking for a house",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T040",
+"tag": "call with notes",
+"source": "Dataset",
+"leadId": "L-2016",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-29T12:00",
+"campaign": "Direct email",
+"message": "Pls share price list and payment plan. Regards, [name] [name]",
+"call_status": "Called",
+"sales_remark": "broker che"
+},
+{
+"channel": "Call",
+"date": "2026-12-04T19:58",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "No answer",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T041",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-1232",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 75,
+"max": 150
+},
+"budget_as_written": "₹75 Lakh - 1.5 Cr",
+"configuration": "3 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-14T12:00",
+"campaign": "MagicBricks",
+"message": "Interested in 3 BHK Premium, want to visit site this Sunday with family",
+"call_status": "Visit done",
+"sales_remark": "spouse ne batavu che"
+},
+{
+"channel": "Meta",
+"date": "2026-11-26T10:48",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Google",
+"date": "2026-11-26T11:51",
+"campaign": "Search | Brand | Sampada",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T042",
+"tag": "same person on several channels",
+"source": "Dataset",
+"leadId": "L-1010",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 50,
+"max": 75
+},
+"budget_as_written": "₹50 - 75 Lakh",
+"configuration": "3 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Google",
+"date": "2026-11-05T11:09",
+"campaign": "Search | Generic | Ready to move",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-11-19T14:37",
+"campaign": "ALL | Retargeting | Website visitors 30d",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Call",
+"date": "2026-12-02T12:48",
+"campaign": "Site board - Skyline",
+"message": "",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T043",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-1048",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Business Hub",
+"budget_lakh": {
+"min": 0,
+"max": 50
+},
+"budget_as_written": "Under ₹50 Lakh",
+"configuration": "Office",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-11-06T12:11",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "Busy",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-11-15T21:42",
+"campaign": "BIZHUB | Leads | Office & Shops",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Web or portal",
+"date": "2026-11-22T12:00",
+"campaign": "MagicBricks",
+"message": "Pls share price list and payment plan. Regards, [name] [name]",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Web or portal",
+"date": "2026-11-26T12:00",
+"campaign": "Google (website)",
+"message": "Pls share price list and payment plan. Regards, [name] [name]",
+"call_status": "Called",
+"sales_remark": "Broker - asked brokerage"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T044",
+"tag": "call with notes",
+"source": "Dataset",
+"leadId": "L-0096",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": {
+"min": 35,
+"max": 45
+},
+"budget_as_written": "₹35 - 45 Lakh",
+"configuration": "1 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-10-08T12:00",
+"campaign": "Website form",
+"message": "Any option within 40-45 lakh?",
+"call_status": "Not interested",
+"sales_remark": "budget nathi"
+},
+{
+"channel": "Call",
+"date": "2026-10-11T10:33",
+"campaign": "Newspaper - Navratri supplement",
+"message": "",
+"call_status": "Answered",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-11-30T07:13",
+"campaign": "AANGAN | Launch | Nov26",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T045",
+"tag": "accidental",
+"source": "Written",
+"leadId": "W-97",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Aangan",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"rental",
+"removal"
+],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-11-20T18:10",
+"campaign": "",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Web or portal",
+"date": "2026-11-21T12:00",
+"campaign": "",
+"message": "Clicked by mistake, please remove my number",
+"sales_remark": ""
+}
+]
+},
+"rule": {
+"group": "Likely junk",
+"priority": null,
+"needs_review": "no",
+"lead_type": "accidental",
+"decidedBy": "rules",
+"reason": "Asked to be removed, so contact stops"
+}
+},
+{
+"id": "T046",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-2122",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": {
+"min": 35,
+"max": 45
+},
+"budget_as_written": "₹35 - 45 Lakh",
+"configuration": "1 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Google",
+"date": "2026-12-01T12:37",
+"campaign": "Demand Gen | Aangan | Launch",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T047",
+"tag": "nothing but a number",
+"source": "Dataset",
+"leadId": "L-1055",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-11-06T14:46",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": {
+"group": "Genuine",
+"priority": "Cold",
+"reason": "Valid contact, nothing else known yet",
+"needs_review": "no",
+"lead_type": "buyer",
+"decidedBy": "rules"
+}
+},
+{
+"id": "T048",
+"tag": "plain web or portal",
+"source": "Dataset",
+"leadId": "L-2018",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 110.00000000000001,
+"max": 110.00000000000001
+},
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-29T12:00",
+"campaign": "Website form",
+"message": "Need 3 BHK Premium, east facing if possible. Budget 1.1 Cr",
+"call_status": "Follow up",
+"sales_remark": "family sathe aavse"
+},
+{
+"channel": "Instagram",
+"date": "2026-11-29T21:51",
+"campaign": "",
+"message": "Interested in Sampada Skyline | My number [number], pls call after 6",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T049",
+"tag": "plain web or portal",
+"source": "Dataset",
+"leadId": "L-0528",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 75,
+"max": 100
+},
+"budget_as_written": "₹75 Lakh - 1 Cr",
+"configuration": "3 BHK Premium",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-10-20T12:00",
+"campaign": "Google (website)",
+"message": "what is price per sqft",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-10-20T20:44",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T050",
+"tag": "fake number only",
+"source": "Dataset",
+"leadId": "L-1088",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": false,
+"project_asked": "Vatika",
+"budget_lakh": {
+"min": 150,
+"max": null
+},
+"budget_as_written": "Above ₹1.5 Cr",
+"configuration": "Office / Shop",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Google",
+"date": "2026-11-07T19:35",
+"campaign": "PMax | All Projects",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": {
+"group": "Likely junk",
+"priority": null,
+"needs_review": "no",
+"lead_type": null,
+"decidedBy": "rules",
+"reason": "Fake number and no other way to reach them"
+}
+},
+{
+"id": "T051",
+"tag": "broker",
+"source": "Dataset",
+"leadId": "L-1600",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"broker"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-22T12:00",
+"campaign": "Direct email",
+"message": "We are channel partners, pls share inventory, price sheet and brokerage structure",
+"call_status": "Called",
+"sales_remark": "broker che"
+},
+{
+"channel": "Call",
+"date": "2026-12-03T08:35",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "No answer",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T052",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-0967",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": {
+"min": 200,
+"max": 200
+},
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-03T19:28",
+"campaign": "",
+"message": "Hi, looking for 3 BHK Premium in South Bopal. Budget around 2 cr. Possession date? | Can we visit this Sunday?",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T053",
+"tag": "fake number with message",
+"source": "Dataset",
+"leadId": "L-0691",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-10-25T12:00",
+"campaign": "Website form",
+"message": "Visiting Ahmedabad in Dec. Want to see Sampada Skyline. Pls email details, WhatsApp on this number only",
+"call_status": "Follow up",
+"sales_remark": "NRI, coming in Dec"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T054",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-0097",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Business Hub",
+"budget_lakh": {
+"min": 56,
+"max": 56
+},
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-10-08T12:00",
+"campaign": "Website form",
+"message": "Need Office (450-600 sq ft), east facing if possible. Budget 56 lakh",
+"call_status": "Follow up",
+"sales_remark": "family sathe aavse"
+},
+{
+"channel": "Web or portal",
+"date": "2026-10-26T12:00",
+"campaign": "Website chat",
+"message": "Want to book Office (450-600 sq ft), what are the current offers?",
+"call_status": "Called",
+"sales_remark": "interested, negotiating"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T055",
+"tag": "fake number with message",
+"source": "Dataset",
+"leadId": "L-2072",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-30T12:00",
+"campaign": "Website chat",
+"message": "ok",
+"call_status": "",
+"sales_remark": "wrong no"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T056",
+"tag": "job seeker",
+"source": "Dataset",
+"leadId": "L-1596",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"job"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-22T12:00",
+"campaign": "99acres",
+"message": "Looking for job as site engineer, 3 yrs exp. CV attached",
+"call_status": "Not interested",
+"sales_remark": "spam"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T057",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-0822",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 0,
+"max": 50
+},
+"budget_as_written": "Under ₹50 Lakh",
+"configuration": "3 BHK Premium",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-10-29T22:56",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T058",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-1599",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-22T12:00",
+"campaign": "99acres",
+"message": "What is the price of 3bhk and payment plan? What is per sqft rate on 8th floor?",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T059",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-0725",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-10-26T17:52",
+"campaign": "",
+"message": "Price pls",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T060",
+"tag": "broker",
+"source": "Dataset",
+"leadId": "L-0129",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Vatika",
+"budget_lakh": {
+"min": 200,
+"max": 250
+},
+"budget_as_written": "₹2 - 2.5 Cr",
+"configuration": "4 BHK Villa",
+"word_signals": [
+"broker"
+],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-10-09T10:43",
+"campaign": "VATIKA | Leads | HNI",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Meta",
+"date": "2026-10-17T20:05",
+"campaign": "VATIKA | Leads | HNI",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Web or portal",
+"date": "2026-10-28T12:00",
+"campaign": "Website chat",
+"message": "I have clients for 4 BHK Villa, share best price",
+"call_status": "Called",
+"sales_remark": "broker che"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T061",
+"tag": "fake number with message",
+"source": "Dataset",
+"leadId": "L-2119",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": false,
+"project_asked": "Aangan",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"vendor"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-12-01T12:00",
+"campaign": "Direct email",
+"message": "Get 10k followers on instagram",
+"call_status": "",
+"sales_remark": "job mate"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T062",
+"tag": "rental or wrong place",
+"source": "Dataset",
+"leadId": "L-1430",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"elsewhere"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-20T12:00",
+"campaign": "99acres",
+"message": "Do you have bungalow with 300 sq yd plot?",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T063",
+"tag": "call with notes",
+"source": "Dataset",
+"leadId": "L-1914",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-27T12:00",
+"campaign": "99acres",
+"message": "What is the price of 2bhk",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Call",
+"date": "2026-12-03T08:12",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "No answer",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T064",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-1413",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": {
+"min": 45,
+"max": 55
+},
+"budget_as_written": "₹45 - 55 Lakh",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Google",
+"date": "2026-11-20T10:23",
+"campaign": "Demand Gen | Aangan | Launch",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T065",
+"tag": "call with notes",
+"source": "Dataset",
+"leadId": "L-0099",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-10-08T12:00",
+"campaign": "Website form",
+"message": "Interested in 2 BHK, want to visit site this Sunday with family",
+"call_status": "Not picked",
+"sales_remark": ""
+},
+{
+"channel": "Call",
+"date": "2026-10-08T18:08",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "No answer",
+"sales_remark": ""
+},
+{
+"channel": "Call",
+"date": "2026-10-08T18:35",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T066",
+"tag": "broker",
+"source": "Dataset",
+"leadId": "L-1231",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 75,
+"max": 100
+},
+"budget_as_written": "₹75 Lakh - 1 Cr",
+"configuration": "3 BHK",
+"word_signals": [
+"broker"
+],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-11-14T11:46",
+"campaign": "Hoardings (all 20)",
+"message": "CP - wants price sheet",
+"call_status": "Answered",
+"sales_remark": ""
+},
+{
+"channel": "Google",
+"date": "2026-12-04T08:52",
+"campaign": "Demand Gen | Skyline | YouTube + Discover",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T067",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-0225",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 75,
+"max": 150
+},
+"budget_as_written": "₹75 Lakh - 1.5 Cr",
+"configuration": "3 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-10-11T19:59",
+"campaign": "ALL | Retargeting | Website visitors 30d",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T068",
+"tag": "same person on several channels",
+"source": "Dataset",
+"leadId": "L-1247",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 200,
+"max": 250
+},
+"budget_as_written": "₹2 - 2.5 Cr",
+"configuration": "4 BHK Villa",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-11-14T18:54",
+"campaign": "VATIKA | Leads | HNI",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Google",
+"date": "2026-12-01T10:09",
+"campaign": "Search | Villas | Shela",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Call",
+"date": "2026-12-01T13:51",
+"campaign": "Site board - Skyline",
+"message": "4 BHK Villa, will visit sunday",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T069",
+"tag": "vendor",
+"source": "Dataset",
+"leadId": "L-1262",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"vendor"
+],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-15T07:55",
+"campaign": "",
+"message": "Promote your page for ₹999",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T070",
+"tag": "call with notes",
+"source": "Dataset",
+"leadId": "L-0055",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"vendor"
+],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-10-06T18:40",
+"campaign": "Hoardings (all 20)",
+"message": "vendor",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T071",
+"tag": "same person on several channels",
+"source": "Dataset",
+"leadId": "L-2012",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": {
+"min": 35,
+"max": 45
+},
+"budget_as_written": "₹35 - 45 Lakh",
+"configuration": "1 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-29T12:00",
+"campaign": "99acres",
+"message": "1 BHK chahiye, site visit karna hai",
+"call_status": "Not picked",
+"sales_remark": ""
+},
+{
+"channel": "Call",
+"date": "2026-11-29T20:45",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "No answer",
+"sales_remark": ""
+},
+{
+"channel": "Google",
+"date": "2026-11-29T23:18",
+"campaign": "Search | Aangan | Launch",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T072",
+"tag": "later",
+"source": "Dataset",
+"leadId": "L-0924",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"notNow"
+],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-01T20:39",
+"campaign": "",
+"message": "Planning to buy next year. Is there any payment plan?",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T073",
+"tag": "plain web or portal",
+"source": "Dataset",
+"leadId": "L-0903",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-01T12:00",
+"campaign": "Direct email",
+"message": "What is possession date and is home loan available from SBI? Interested in 3 BHK Premium",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T074",
+"tag": "instagram, no phone",
+"source": "Dataset",
+"leadId": "L-1995",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-28T21:43",
+"campaign": "",
+"message": "😍",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T075",
+"tag": "Hindi or Gujarati",
+"source": "Dataset",
+"leadId": "L-0254",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-10-12T21:30",
+"campaign": "",
+"message": "2bhk ketla nu che? | No calls pls",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T076",
+"tag": "nothing but a number",
+"source": "Dataset",
+"leadId": "L-1773",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-11-24T14:36",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "No answer",
+"sales_remark": ""
+}
+]
+},
+"rule": {
+"group": "Genuine",
+"priority": "Cold",
+"reason": "Missed call, nothing else known yet",
+"needs_review": "no",
+"lead_type": "buyer",
+"decidedBy": "rules"
+}
+},
+{
+"id": "T077",
+"tag": "instagram, no phone",
+"source": "Dataset",
+"leadId": "L-1119",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-09T12:06",
+"campaign": "",
+"message": "Price dm me plz, no calls",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T078",
+"tag": "plain web or portal",
+"source": "Dataset",
+"leadId": "L-1322",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 75,
+"max": 150
+},
+"budget_as_written": "₹75 Lakh - 1.5 Cr",
+"configuration": "3 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-17T12:00",
+"campaign": "Website form",
+"message": "Looking for 3 BHK in South Bopal, budget around 97 lakh. Pls call after 6 pm",
+"call_status": "Not picked",
+"sales_remark": ""
+},
+{
+"channel": "Google",
+"date": "2026-12-02T09:25",
+"campaign": "Search | Brand | Sampada",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T079",
+"tag": "later",
+"source": "Dataset",
+"leadId": "L-1349",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"notNow"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-18T12:00",
+"campaign": "Google (website)",
+"message": "Just checking options for now, possession should be by 2028",
+"call_status": "Follow up",
+"sales_remark": "after Diwali call karvano"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T080",
+"tag": "plain web or portal",
+"source": "Dataset",
+"leadId": "L-1759",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Residency",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-24T12:00",
+"campaign": "Website form",
+"message": "What is possession date and is home loan available from SBI? Interested in 2 BHK (ready)",
+"call_status": "Follow up",
+"sales_remark": "family sathe aavse"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T081",
+"tag": "call with notes",
+"source": "Dataset",
+"leadId": "L-1762",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Aangan",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"rental"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-24T12:00",
+"campaign": "99acres",
+"message": "Please call. Interested in Sampada Aangan",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Call",
+"date": "2026-11-24T15:19",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T082",
+"tag": "job seeker",
+"source": "Dataset",
+"leadId": "L-0174",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"job"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-10-10T12:00",
+"campaign": "Website form",
+"message": "I want job in sales department, fresher B.Com",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T083",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-2172",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-12-02T12:14",
+"campaign": "",
+"message": "🔥🔥 | Just tell price here",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T084",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-0550",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 75,
+"max": 100
+},
+"budget_as_written": "₹75 Lakh - 1 Cr",
+"configuration": "3 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-10-20T21:27",
+"campaign": "SKY | Leads | Navratri Offer",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T085",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-2058",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 75,
+"max": 100
+},
+"budget_as_written": "₹75 Lakh - 1 Cr",
+"configuration": "3 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-11-30T06:15",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T086",
+"tag": "budget fits another project",
+"source": "Dataset",
+"leadId": "L-1400",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 0,
+"max": 50
+},
+"budget_as_written": "Under ₹50 Lakh",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-11-19T23:30",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T087",
+"tag": "later",
+"source": "Dataset",
+"leadId": "L-0979",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"notNow"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-04T12:00",
+"campaign": "Website chat",
+"message": "Exploring projects in South Bopal. Not urgent.",
+"call_status": "Brochure sent",
+"sales_remark": "call after 2 months"
+},
+{
+"channel": "Web or portal",
+"date": "2026-12-04T12:00",
+"campaign": "Housing.com",
+"message": "Exploring projects in South Bopal. Not urgent.",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T088",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-1658",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-22T22:29",
+"campaign": "",
+"message": "2bhk ketla nu che? | Price batao pehle",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T089",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-2271",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Aangan",
+"budget_lakh": {
+"min": 35,
+"max": 45
+},
+"budget_as_written": "₹35 - 45 Lakh",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Google",
+"date": "2026-12-04T06:17",
+"campaign": "Search | Aangan | Launch",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T090",
+"tag": "nothing but a number",
+"source": "Dataset",
+"leadId": "L-1833",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Call",
+"date": "2026-11-25T17:42",
+"campaign": "Hoardings (all 20)",
+"message": "",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": {
+"group": "Genuine",
+"priority": "Cold",
+"reason": "Valid contact, nothing else known yet",
+"needs_review": "no",
+"lead_type": "buyer",
+"decidedBy": "rules"
+}
+},
+{
+"id": "T091",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-2094",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 0,
+"max": 50
+},
+"budget_as_written": "Under ₹50 Lakh",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-11-30T20:28",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T092",
+"tag": "instagram, no phone",
+"source": "Dataset",
+"leadId": "L-1444",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-20T15:41",
+"campaign": "",
+"message": "1 BHK available on higher floor? | Pls share price with all charges",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T093",
+"tag": "ad form with budget",
+"source": "Dataset",
+"leadId": "L-2030",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 0,
+"max": 50
+},
+"budget_as_written": "Under ₹50 Lakh",
+"configuration": "2 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-11-29T16:23",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T094",
+"tag": "rental or wrong place",
+"source": "Dataset",
+"leadId": "L-1042",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"rental",
+"elsewhere"
+],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-06T12:00",
+"campaign": "Direct email",
+"message": "Looking in Vadodara",
+"call_status": "Not interested",
+"sales_remark": "Gandhinagar joiye"
+},
+{
+"channel": "Call",
+"date": "2026-11-24T14:47",
+"campaign": "Hoardings (all 20)",
+"message": "rent",
+"call_status": "Answered",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T095",
+"tag": "fake number only",
+"source": "Dataset",
+"leadId": "L-0051",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": false,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 75,
+"max": 100
+},
+"budget_as_written": "₹75 Lakh - 1 Cr",
+"configuration": "3 BHK",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Meta",
+"date": "2026-10-06T17:40",
+"campaign": "SKY | Leads | Oct26 | Ahmedabad 25-55 | Adv+",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": {
+"group": "Likely junk",
+"priority": null,
+"needs_review": "no",
+"lead_type": null,
+"decidedBy": "rules",
+"reason": "Fake number and no other way to reach them"
+}
+},
+{
+"id": "T096",
+"tag": "Hindi or Gujarati",
+"source": "Dataset",
+"leadId": "L-1257",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [
+"broker"
+],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-14T23:14",
+"campaign": "",
+"message": "2bhk ketla nu che?",
+"call_status": "",
+"sales_remark": ""
+},
+{
+"channel": "Instagram",
+"date": "2026-11-17T02:21",
+"campaign": "",
+"message": "Hi, I am a channel partner in Bopal. What is the brokerage %? | Pls share price sheet and available inventory",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T097",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-0948",
+"record": {
+"reachable_by_phone": false,
+"has_other_contact": true,
+"project_asked": null,
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Instagram",
+"date": "2026-11-02T20:41",
+"campaign": "",
+"message": "3 BHK available on higher floor? | Pls share price with all charges",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T098",
+"tag": "asks for visit or price",
+"source": "Dataset",
+"leadId": "L-1235",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": null,
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-14T12:00",
+"campaign": "Housing.com",
+"message": "2 BHK chahiye, site visit karna hai",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+},
+{
+"id": "T099",
+"tag": "plain web or portal",
+"source": "Dataset",
+"leadId": "L-1166",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": false,
+"project_asked": "Aangan",
+"budget_lakh": {
+"min": 100,
+"max": 100
+},
+"budget_as_written": "",
+"configuration": "",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-11-12T12:00",
+"campaign": "Website form",
+"message": "Looking for 3 BHK in South Bopal, budget around 1.0 Cr. Pls call after 6 pm",
+"call_status": "Called",
+"sales_remark": "interested, negotiating"
+}
+]
+},
+"rule": null
+},
+{
+"id": "T100",
+"tag": "Hindi or Gujarati",
+"source": "Dataset",
+"leadId": "L-0404",
+"record": {
+"reachable_by_phone": true,
+"has_other_contact": true,
+"project_asked": "Skyline",
+"budget_lakh": {
+"min": 50,
+"max": 75
+},
+"budget_as_written": "₹50 - 75 Lakh",
+"configuration": "3 BHK Premium",
+"word_signals": [],
+"enquiries": [
+{
+"channel": "Web or portal",
+"date": "2026-10-17T12:00",
+"campaign": "Housing.com",
+"message": "price ketli che?",
+"call_status": "Called",
+"sales_remark": "will think and call back"
+},
+{
+"channel": "Google",
+"date": "2026-11-02T08:00",
+"campaign": "Search | Generic | 2-3BHK South Bopal",
+"message": "",
+"call_status": "",
+"sales_remark": ""
+}
+]
+},
+"rule": null
+}
+],
+"messages": [
+{
+"id": "M01",
+"language": "Hindi",
+"message": "हम टाइल्स सप्लाई करते हैं, रेट भेज दें?",
+"meaning": "We supply tiles, shall we send rates?",
+"source": "Written"
+},
+{
+"id": "M02",
+"language": "Mixed",
+"message": "Price batao pehle",
+"meaning": "Tell the price first",
+"source": "Dataset"
+},
+{
+"id": "M03",
+"language": "Hindi",
+"message": "बजट 50 लाख है, 2 BHK दिखाइए",
+"meaning": "Budget is 50 lakh, show me a 2BHK",
+"source": "Written"
+},
+{
+"id": "M04",
+"language": "English",
+"message": "Is the Skyline project RERA approved? Want to book",
+"meaning": "Wants to book",
+"source": "Written"
+},
+{
+"id": "M05",
+"language": "Mixed",
+"message": "Sir maine galti se click kiya, pls remove",
+"meaning": "Clicked by mistake, asks to be removed",
+"source": "Written"
+},
+{
+"id": "M06",
+"language": "Mixed",
+"message": "villa ka price ketlu? weekend pe visit karenge",
+"meaning": "Asks villa price, will visit on the weekend",
+"source": "Written"
+},
+{
+"id": "M07",
+"language": "English",
+"message": "I want job in sales department, fresher B.Com",
+"meaning": "Job request",
+"source": "Dataset"
+},
+{
+"id": "M08",
+"language": "Gujarati",
+"message": "ready possession joiye",
+"meaning": "We want ready possession",
+"source": "Dataset"
+},
+{
+"id": "M09",
+"language": "Hindi",
+"message": "कितने का है 2bhk?",
+"meaning": "How much is the 2BHK?",
+"source": "Dataset"
+},
+{
+"id": "M10",
+"language": "Gujarati",
+"message": "3 BHK જોઈએ છે, રવિવારે સાઇટ જોવા આવીશું",
+"meaning": "We want a 3BHK, will come to see the site on Sunday",
+"source": "Written"
+},
+{
+"id": "M11",
+"language": "Gujarati",
+"message": "2BHK નો ભાવ શું છે?",
+"meaning": "What is the price of 2BHK?",
+"source": "Written"
+},
+{
+"id": "M12",
+"language": "Hindi",
+"message": "शनिवार को परिवार के साथ आएंगे",
+"meaning": "We will come on Saturday with family",
+"source": "Written"
+},
+{
+"id": "M13",
+"language": "Hindi",
+"message": "गलती से फॉर्म भर दिया, मुझे कॉल मत करना",
+"meaning": "I filled the form by mistake, do not call me",
+"source": "Written"
+},
+{
+"id": "M14",
+"language": "Gujarati",
+"message": "budget 60 lakh che, 2bhk batavo",
+"meaning": "Budget is 60 lakh, show me a 2BHK",
+"source": "Written"
+},
+{
+"id": "M15",
+"language": "Mixed",
+"message": "interested chu, aaje call karo",
+"meaning": "I am interested, call today",
+"source": "Written"
+},
+{
+"id": "M16",
+"language": "Mixed",
+"message": "home loan mil jayega? ready to book 2bhk",
+"meaning": "Asks about a loan, ready to book",
+"source": "Written"
+},
+{
+"id": "M17",
+"language": "Gujarati",
+"message": "આવતા વર્ષે લેવાનો વિચાર છે",
+"meaning": "Thinking of buying next year",
+"source": "Written"
+},
+{
+"id": "M18",
+"language": "English",
+"message": "Can my parents see the 2 BHK sample flat on Sunday?",
+"meaning": "Wants a visit",
+"source": "Written"
+},
+{
+"id": "M19",
+"language": "Gujarati",
+"message": "હું બ્રોકર છું, કમિશન કેટલું આપશો?",
+"meaning": "I am a broker, how much commission?",
+"source": "Written"
+},
+{
+"id": "M20",
+"language": "Mixed",
+"message": "broker che, 5 units nu commission?",
+"meaning": "Is a broker, asking commission on 5 units",
+"source": "Written"
+},
+{
+"id": "M21",
+"language": "Gujarati",
+"message": "Ready possession 3bhk che?",
+"meaning": "Is there a ready possession 3BHK?",
+"source": "Dataset"
+},
+{
+"id": "M22",
+"language": "English",
+"message": "We provide digital marketing for real estate, 3x more leads guaranteed",
+"meaning": "Selling marketing services",
+"source": "Dataset"
+},
+{
+"id": "M23",
+"language": "Gujarati",
+"message": "vadodara ma koi project che?",
+"meaning": "Do you have a project in Vadodara?",
+"source": "Written"
+},
+{
+"id": "M24",
+"language": "English",
+"message": "We are a lift manufacturer and want to be your supplier",
+"meaning": "Supplier offer",
+"source": "Written"
+},
+{
+"id": "M25",
+"language": "Mixed",
+"message": "Price dm me plz, no calls",
+"meaning": "Send price by message, no calls",
+"source": "Dataset"
+},
+{
+"id": "M26",
+"language": "Mixed",
+"message": "dikri na lagan pachhi vicharishu",
+"meaning": "Will think after daughter's wedding",
+"source": "Written"
+},
+{
+"id": "M27",
+"language": "Mixed",
+"message": "rent pe flat milega kya? 15k tak",
+"meaning": "Asks for a flat on rent",
+"source": "Written"
+},
+{
+"id": "M28",
+"language": "Mixed",
+"message": "3bhk joiye, budget 1 cr, visit on Sunday possible?",
+"meaning": "Wants a 3BHK with 1 crore, asks for a visit",
+"source": "Written"
+},
+{
+"id": "M29",
+"language": "Gujarati",
+"message": "2bhk ketla nu che?",
+"meaning": "How much is the 2BHK?",
+"source": "Dataset"
+},
+{
+"id": "M30",
+"language": "Hindi",
+"message": "3 BHK Premium chahiye, site visit karna hai",
+"meaning": "I want a 3BHK Premium and want to visit the site",
+"source": "Dataset"
+},
+{
+"id": "M31",
+"language": "English",
+"message": "Stop messaging me, I never enquired",
+"meaning": "Says they did not enquire",
+"source": "Written"
+},
+{
+"id": "M32",
+"language": "English",
+"message": "Just exploring, send brochure pls",
+"meaning": "Only exploring",
+"source": "Dataset"
+},
+{
+"id": "M33",
+"language": "Mixed",
+"message": "details moklo please",
+"meaning": "Please send details",
+"source": "Written"
+},
+{
+"id": "M34",
+"language": "English",
+"message": "Will decide after my son's admission, share details on email",
+"meaning": "Will decide later",
+"source": "Dataset"
+},
+{
+"id": "M35",
+"language": "Hindi",
+"message": "loan ho jayega kya? 2bhk lena hai",
+"meaning": "Can I get a loan? I want to buy a 2BHK",
+"source": "Written"
+},
+{
+"id": "M36",
+"language": "Hindi",
+"message": "मैं ब्रोकर हूं, आपका कमीशन कितना है?",
+"meaning": "I am a broker, what is your commission?",
+"source": "Written"
+},
+{
+"id": "M37",
+"language": "Mixed",
+"message": "budget nathi, next year plan",
+"meaning": "No budget, plan is next year",
+"source": "Written"
+},
+{
+"id": "M38",
+"language": "English",
+"message": "Call me after 6 months",
+"meaning": "Wants a later call",
+"source": "Written"
+},
+{
+"id": "M39",
+"language": "English",
+"message": "Anything in Gandhinagar?",
+"meaning": "Asks about another city",
+"source": "Dataset"
+},
+{
+"id": "M40",
+"language": "English",
+"message": "Wrong number",
+"meaning": "Says wrong number",
+"source": "Written"
+},
+{
+"id": "M41",
+"language": "Gujarati",
+"message": "price ketli che?",
+"meaning": "What is the price?",
+"source": "Dataset"
+},
+{
+"id": "M42",
+"language": "Mixed",
+"message": "job vacancy che? accounts ma",
+"meaning": "Asks for an accounts job",
+"source": "Written"
+},
+{
+"id": "M43",
+"language": "Gujarati",
+"message": "દુકાન ભાડે જોઈએ છે",
+"meaning": "I want a shop on rent",
+"source": "Written"
+},
+{
+"id": "M44",
+"language": "Gujarati",
+"message": "અમે ડિજિટલ માર્કેટિંગ કરીએ છીએ",
+"meaning": "We do digital marketing",
+"source": "Written"
+},
+{
+"id": "M45",
+"language": "Hindi",
+"message": "4 BHK Corner Villa chahiye, site visit karna hai",
+"meaning": "I want a 4BHK corner villa and want to visit",
+"source": "Dataset"
+},
+{
+"id": "M46",
+"language": "Hindi",
+"message": "Office on rent chahiye",
+"meaning": "I want an office on rent",
+"source": "Dataset"
+},
+{
+"id": "M47",
+"language": "Hindi",
+"message": "budget nahi hai abhi, baad mein dekhenge",
+"meaning": "No budget now, we will see later",
+"source": "Written"
+},
+{
+"id": "M48",
+"language": "English",
+"message": "I have clients for 3 BHK, share best price",
+"meaning": "Says they have clients",
+"source": "Dataset"
+},
+{
+"id": "M49",
+"language": "Mixed",
+"message": "shop leni hai ground floor, budget 1.2 cr",
+"meaning": "Wants to buy a ground floor shop",
+"source": "Written"
+},
+{
+"id": "M50",
+"language": "English",
+"message": "Ready to pay token this week for a 3 BHK, please call",
+"meaning": "Wants to pay a booking token",
+"source": "Written"
+},
+{
+"id": "M51",
+"language": "Gujarati",
+"message": "ભૂલથી ફોર્મ ભરાઈ ગયું છે",
+"meaning": "The form was filled by mistake",
+"source": "Written"
+},
+{
+"id": "M52",
+"language": "Hindi",
+"message": "अगले साल लेने का प्लान है",
+"meaning": "We plan to buy next year",
+"source": "Written"
+},
+{
+"id": "M53",
+"language": "English",
+"message": "Looking for office on lease near SG Highway, ready to move",
+"meaning": "Wants an office on lease",
+"source": "Dataset"
+},
+{
+"id": "M54",
+"language": "Mixed",
+"message": "abhi nahi, diwali ke baad call karo",
+"meaning": "Not now, call after Diwali",
+"source": "Written"
+},
+{
+"id": "M55",
+"language": "Hindi",
+"message": "2bhk ka rate batao",
+"meaning": "Tell me the 2BHK rate",
+"source": "Dataset"
+},
+{
+"id": "M56",
+"language": "Hindi",
+"message": "rate kya hai",
+"meaning": "What is the rate?",
+"source": "Dataset"
+},
+{
+"id": "M57",
+"language": "English",
+"message": "ok",
+"meaning": "Only says ok",
+"source": "Dataset"
+},
+{
+"id": "M58",
+"language": "Gujarati",
+"message": "મારે નોકરી જોઈએ છે",
+"meaning": "I want a job",
+"source": "Written"
+},
+{
+"id": "M59",
+"language": "Hindi",
+"message": "क्या आपके यहाँ अकाउंटेंट की नौकरी है?",
+"meaning": "Do you have an accountant job?",
+"source": "Written"
+},
+{
+"id": "M60",
+"language": "Gujarati",
+"message": "હમણાં બજેટ નથી",
+"meaning": "No budget right now",
+"source": "Written"
+}
+],
+"pairs": [
+{
+"id": "P01",
+"leadId": "L-0646"
+},
+{
+"id": "P02",
+"leadId": "L-0309"
+},
+{
+"id": "P03",
+"leadId": "L-1860"
+},
+{
+"id": "P04",
+"leadId": "L-1990"
+},
+{
+"id": "P05",
+"leadId": "L-2018"
+},
+{
+"id": "P06",
+"leadId": "L-0811"
+},
+{
+"id": "P07",
+"leadId": "L-0566"
+},
+{
+"id": "P08",
+"leadId": "L-0401"
+},
+{
+"id": "P09",
+"leadId": "L-1053"
+},
+{
+"id": "P10",
+"leadId": "L-0657"
+},
+{
+"id": "P11",
+"leadId": "L-0670"
+},
+{
+"id": "P12",
+"leadId": "L-0249"
+},
+{
+"id": "P13",
+"leadId": "L-0088"
+},
+{
+"id": "P14",
+"leadId": "L-0384"
+},
+{
+"id": "P15",
+"leadId": "L-1389"
+},
+{
+"id": "P16",
+"leadId": "L-0466"
+},
+{
+"id": "P17",
+"leadId": "L-1701"
+},
+{
+"id": "P18",
+"leadId": "L-0345"
+},
+{
+"id": "P19",
+"leadId": "L-0716"
+},
+{
+"id": "P20",
+"leadId": "L-1231"
+},
+{
+"id": "P21",
+"leadId": "L-2038"
+},
+{
+"id": "P22",
+"leadId": "L-1786"
+},
+{
+"id": "P23",
+"leadId": "L-0863"
+},
+{
+"id": "P24",
+"leadId": "L-0999"
+},
+{
+"id": "P25",
+"leadId": "L-1198"
+}
+]
+}
