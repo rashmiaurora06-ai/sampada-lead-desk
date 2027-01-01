@@ -12,6 +12,10 @@ Sampada Developers is fictional and all data here is synthetic.
 - Simulated: login (role switch) and sending. Nothing is sent to anyone.
 - Changes such as overrides and outcomes are kept in your browser only.
 
+## Scope
+
+Sampada's projects on sale are all in Ahmedabad, so enquiries about another city are Likely junk. Lease and rental enquiries, including office leases at Sampada Square, are out of scope for this version: they are marked Likely junk and stay in the review pile, where the sales head can restore them.
+
 ## For reviewers
 Step by step instructions and the data files are on the `/guide.html` page of the deployed link.
 
