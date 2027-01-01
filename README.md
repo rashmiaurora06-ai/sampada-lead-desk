@@ -7,6 +7,7 @@ Sampada Developers is fictional and all data here is synthetic.
 - Built: import of the five channel files, phone cleaning, merging, rules, the four screens and AI sorting.
 - Real: import, merging, rules and model calls. Claude Haiku 5.5 reads each lead; low confidence goes to Claude Sonnet 5.6.
 - The seven test cases from PRD 17.5 run on the /tests.html page.
+- Last live run, 1 January 2027: 7 of 7 passed, AI cost $0.033. This checks the seven scenarios only, not accuracy.
 - Not built yet: the accuracy script and hand labelled set (PRD 17.6).
 - Simulated: login (role switch) and sending. Nothing is sent to anyone.
 - Changes such as overrides and outcomes are kept in your browser only.
