@@ -11,6 +11,9 @@ Sampada Developers is fictional and all data here is synthetic.
 - Simulated: login (role switch) and sending. Nothing is sent to anyone.
 - Changes such as overrides and outcomes are kept in your browser only.
 
+## For reviewers
+Step by step instructions and the data files are on the `/guide.html` page of the deployed link.
+
 ## Run the app
     python3 -m http.server 8000
 Open http://localhost:8000 and choose the files from sample-data.
