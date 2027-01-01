@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sampada Lead Desk: accuracy check</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<header><span class="brand"><img src="logo.svg" alt="" width="36" height="36"><span><strong>Sampada Developers</strong><small>Ahmedabad · Accuracy check</small></span></span> <a href="index.html">Back to the app</a> <a href="guide.html">How to run</a></header>
+<main>
+  <div class="card">
+    <p>Compares the app with a hand labelled set: 100 leads, 60 messages and 25 joined records. Live AI calls, under $1 for a full run. Keep this tab open until it finishes.</p>
+    <div class="row"><input type="password" id="pass" placeholder="Passcode" autocomplete="off"><button class="primary" id="run">Run the accuracy check</button><button id="save" hidden>Download results</button></div>
+    <p id="summary" role="status"></p>
+  </div>
+  <div id="results"></div>
+</main>
+<script type="module">
+import { prepare, metrics } from './lib/evaluate.js';
+const $ = (s) => document.querySelector(s);
+const results = {};
+let cost = 0, calls = 0;
+const load = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`Could not load ${f}`); return r.json(); });
+const pct = (r) => (r.of ? `${r.pct.toFixed(1)}% (${r.hit} of ${r.of})` : 'none');
+const tag = (r) => (r.pass === null ? '' : `<span class="tag ${r.pass ? 'pass' : 'junk'}">${r.pass ? 'Met' : 'Not met'}</span>`);
+const table = (head, rows) => `<div class="card" style="overflow-x:auto"><table><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+function show(testset, labels) {
+  const now = metrics(testset, labels, results);
+  const before = metrics(testset, labels, results, 'first');
+  const changed = (k) => Object.values(labels[k]).filter((v) => v.answer !== v.first).length;
+  const perLead = calls ? cost / calls : 0;
+  $('#results').innerHTML = table(['Measure', 'Result', 'Target', '', 'Against labels before review', 'Missed'],
+    now.main.map((r, i) => [r.name, pct(r), r.target, tag(r), pct(before.main[i]), r.ids.join(', ')]))
+    + table(['Channel', 'Genuine recall', 'Junk precision'], now.channels.map((c) => [c.name, pct(c.recall), pct(c.precision)]))
+    + table(['Message language', 'Correct group'], now.languages.map((l) => [l.name, pct(l)]))
+    + `<div class="card"><p>AI cost: $${cost.toFixed(4)} for ${calls} records read by the AI. At 2,400 a month that is about $${(perLead * 2400).toFixed(2)} (PRD limit $15).</p>
+<p class="muted">Labels: one person, acting as sales head. An AI (Claude) reviewed them, and ${changed('leads')} lead and ${changed('messages')} message answers changed on its advice. The column "before review" scores against the first answers. The 25 joins all share a phone number, so they do not test missed duplicates or family members sharing a phone.</p></div>`;
+  return { runOn: new Date().toISOString(), cost, calls, main: now.main, beforeReview: before.main, channels: now.channels, languages: now.languages, results };
+}
+
+$('#run').onclick = async () => {
+  if (!$('#pass').value) { $('#summary').textContent = 'Enter the passcode first.'; return; }
+  $('#run').disabled = true;
+  try {
+    const [testset, labels] = await Promise.all([load('evals/testset.json'), load('evals/labels.json')]);
+    const items = prepare(testset);
+    for (const i of items) if (i.rule) results[i.id] = i.rule;
+    const waiting = items.filter((i) => !results[i.id]);
+    let failed = '';
+    for (let n = 0; n < waiting.length; n += 5) {
+      $('#summary').textContent = `Reading ${n + 1} to ${Math.min(n + 5, waiting.length)} of ${waiting.length}…`;
+      const batch = waiting.slice(n, n + 5);
+      const res = await fetch('/api/score', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ passcode: $('#pass').value, records: batch.map((b) => b.record) }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `The AI service is not reachable (${res.status}). Press Run again to continue.`);
+      body.results.forEach((r, k) => {
+        if (r.result) { results[batch[k].id] = r.result; cost += r.cost || 0; calls++; } else failed = r.error;
+      });
+    }
+    const left = items.filter((i) => !results[i.id]).length;
+    const report = show(testset, labels);
+    $('#summary').textContent = left ? `${left} not read (${failed}). Press Run again to read only those.` : `Finished: all ${items.length} read on ${new Date().toLocaleString()}.`;
+    $('#save').hidden = false;
+    $('#save').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 1)], { type: 'application/json' }));
+      a.download = 'accuracy-results.json';
+      a.click();
+    };
+  } catch (e) { $('#summary').textContent = e.message; }
+  $('#run').disabled = false;
+};
+</script>
+<footer>Sampada Developers is a fictional company created for a course capstone. All data is synthetic.</footer>
+</body>
+</html>

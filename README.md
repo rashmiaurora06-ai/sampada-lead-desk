@@ -8,7 +8,7 @@ Sampada Developers is fictional and all data here is synthetic.
 - Real: import, merging, rules and model calls. Claude Haiku 5.5 reads each lead; low confidence goes to Claude Sonnet 5.6.
 - The seven test cases from PRD 17.5 run on the /tests.html page.
 - Last live run, 1 January 2027: 7 of 7 passed, AI cost $0.033. This checks the seven scenarios only, not accuracy.
-- Not built yet: the accuracy script and hand labelled set (PRD 17.6).
+- Accuracy check (PRD 17.6): built, on the /eval.html page. Results not recorded yet.
 - Simulated: login (role switch) and sending. Nothing is sent to anyone.
 - Changes such as overrides and outcomes are kept in your browser only.
 
@@ -34,6 +34,11 @@ The model is never sent the name, phone, email or handle. Answers are cached in 
 ## Test cases
 Open `/tests.html` on the deployed link, enter the passcode and click **Run the seven tests**. Six use live AI calls, and the model failure case runs with the AI off.
 `node scripts/tests.js` checks the code around the AI with a stand-in answer, so it does not measure the AI.
+
+## Accuracy check
+Open `/eval.html` on the deployed link, enter the passcode and click **Run the accuracy check**. It scores 100 leads and 60 messages against `evals/labels.json` and reports merge precision from 25 checked joins.
+The labels were set by one person acting as sales head. An AI (Claude) reviewed them afterwards and 30 lead answers and 1 message answer changed on its advice, so they are not fully independent of AI as PRD section 11 asks. The page also scores against the answers from before that review.
+`node scripts/eval-check.js` checks the scoring arithmetic with a stand-in answer.
 
 ## Run the check
     npm install
