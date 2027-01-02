@@ -1,4 +1,4 @@
-# Sampada Lead Desk AI
+# Sampada Sales CRM Agent
 
 Prototype for the Codebasics AI PM Cohort 3 capstone, Real Estate Lead Filtering.
 Sampada Developers is fictional and all data here is synthetic.

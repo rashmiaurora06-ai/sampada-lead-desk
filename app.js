@@ -519,7 +519,7 @@ document.addEventListener('click', (e) => {
   if (d.quick) { ui.f = { ...QUICK[d.quick][1] }; ui.page = {}; return render(); }
   if (d.restore) return act({ type: 'override', id: d.restore, group: 'Genuine', priority: 'Warm', why: 'Restored from review pile' });
   if (d.junk) return act({ type: 'confirmJunk', id: d.junk });
-  if (d.remove) return confirm('Remove this person from the lead desk?') && act({ type: 'remove', id: d.remove });
+  if (d.remove) return confirm('Remove this person from the CRM?') && act({ type: 'remove', id: d.remove });
   if (d.merge) { const [a, b] = d.merge.split('|'); return act({ type: 'merge', id: a, other: b }); }
   if (d.reject) { const [a, b] = d.reject.split('|'); return act({ type: 'rejectMerge', id: a, other: b }); }
   if (d.book) { const [booking, lead] = d.book.split('|'); return act({ type: 'booking', booking, id: lead }); }
