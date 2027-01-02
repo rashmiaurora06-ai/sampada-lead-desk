@@ -56,13 +56,16 @@ const options = (list, value, all) => `<option value="">${all}</option>` + list.
 // Files picked on the start screen, kept until Next is pressed.
 const chosen = new Map();
 const chosenFor = (word) => [...chosen.keys()].some((n) => n.includes(word));
+const NEXT_LABEL = 'Next: CRM AI filter';
+const NEEDS_CHANNEL = 'Add at least one lead file first: Meta, Google, website, call log or Instagram. The booking register alone has bookings, not leads.';
+const hasChannel = () => Object.keys(FILES).some((k) => chosenFor(k === 'web' ? 'website' : k === 'call' ? 'call_log' : k));
 function showChosen() {
-  if (!chosen.size) return;
-  const notAdded = Object.entries(FILES).filter(([k]) => !chosenFor(k === 'web' ? 'website' : k === 'call' ? 'call_log' : k)).map(([, f]) => f);
-  const ready = notAdded.length < Object.keys(FILES).length;
-  $('#picked').innerHTML = `<p>Added: ${[...chosen.values()].map((f) => esc(f.name)).join(', ')}</p>` + (ready
-    ? `${notAdded.length ? `<p class="muted">Not added (optional): ${notAdded.join(', ')}</p>` : ''}<button class="primary" data-do="next">Next: show the lead list</button>`
-    : '<p role="alert">Add at least one channel file.</p>');
+  const names = [...chosen.values()].map((f) => esc(f.name)).join(', ');
+  const note = !chosen.size ? '' : hasChannel()
+    ? `<p>Added: ${names}${chosenFor('booking') ? '' : ' <span class="muted">(booking register not added, it is optional)</span>'}</p>`
+    : `<p>Added: ${names}</p><p role="alert"><strong>${NEEDS_CHANNEL}</strong></p>`;
+  // The button is always there, so a click with no lead file explains what is missing.
+  $('#picked').innerHTML = `${note}<button class="primary" data-do="next">${NEXT_LABEL}</button>`;
 }
 // What to do once the leads are on screen.
 const nextSteps = () => `<div class="card"><strong>What to do next</strong><ol><li>Click a name to see the brief and history. Tap a number to call, or copy the reply if there is no number. Then save the outcome.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol></div>`;
@@ -241,7 +244,7 @@ function render() {
   if (!tabs.some(([k]) => k === ui.tab)) ui.tab = 'list';
   $('#tabs').innerHTML = tabs.map(([k, t]) => `<button class="${ui.tab === k && !ui.lead ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('') + (data ? `<button data-do="reset">Reset demo changes</button><span class="muted">Today in this prototype: 5 Dec 2026</span>` : '');
   if (!data) {
-    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p><strong>What to do</strong></p><ol><li>Download the files below (skip this if you already have them).</li><li>Click <strong>Choose files</strong> and select one channel file or several. Add the booking register to match bookings.</li><li>Click <strong>Next</strong> when it appears.</li></ol><ul><li>Meta ads leads: <a href="sample-data/meta_lead_ads_export.csv" download>meta_lead_ads_export.csv</a></li><li>Google ads leads: <a href="sample-data/google_ads_lead_form_export.csv" download>google_ads_lead_form_export.csv</a></li><li>Website and portal enquiries: <a href="sample-data/website_and_portal_inquiries.xlsx" download>website_and_portal_inquiries.xlsx</a></li><li>Hoarding call log: <a href="sample-data/call_log_virtual_numbers.csv" download>call_log_virtual_numbers.csv</a></li><li>Instagram messages: <a href="sample-data/instagram_dms.json" download>instagram_dms.json</a></li><li>Booking register (optional): <a href="sample-data/booking_register.xlsx" download>booking_register.xlsx</a></li></ul><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><div id="picked"></div><p class="muted">Keep the file names as they are. Files are read in your browser. This prototype has no connection to any live Sampada system.</p></div>
+    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p><strong>What to do</strong></p><ol><li>Download the files below (skip this if you already have them).</li><li>Click <strong>Choose files</strong> and select one channel file or several. Add the booking register to match bookings.</li><li>Click <strong>Next: CRM AI filter</strong>.</li></ol><ul><li>Meta ads leads: <a href="sample-data/meta_lead_ads_export.csv" download>meta_lead_ads_export.csv</a></li><li>Google ads leads: <a href="sample-data/google_ads_lead_form_export.csv" download>google_ads_lead_form_export.csv</a></li><li>Website and portal enquiries: <a href="sample-data/website_and_portal_inquiries.xlsx" download>website_and_portal_inquiries.xlsx</a></li><li>Hoarding call log: <a href="sample-data/call_log_virtual_numbers.csv" download>call_log_virtual_numbers.csv</a></li><li>Instagram messages: <a href="sample-data/instagram_dms.json" download>instagram_dms.json</a></li><li>Booking register (optional): <a href="sample-data/booking_register.xlsx" download>booking_register.xlsx</a></li></ul><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><div id="picked"></div><p class="muted">Keep the file names as they are. Files are read in your browser. This prototype has no connection to any live Sampada system.</p></div>
 <div class="card"><h2>Or try the demo</h2><p>Loads the fictional course dataset in one click. No passcode needed.</p><button class="primary" data-do="demo">Load demo</button></div>`;
     $('#files').onchange = (e) => { for (const f of e.target.files) chosen.set(f.name.toLowerCase(), f); e.target.value = ''; showChosen(); };
     showChosen();
@@ -330,7 +333,7 @@ document.addEventListener('click', (e) => {
     return toast('Outcome saved');
   }
   if (d.do === 'peek') { const p = $('#pass'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; t.textContent = show ? 'Hide' : 'Show'; t.setAttribute('aria-pressed', show); return; }
-  if (d.do === 'next') return load([...chosen.values()]);
+  if (d.do === 'next') return hasChannel() ? load([...chosen.values()]) : alert(NEEDS_CHANNEL);
   if (d.do === 'export') return exportScores();
   if (d.do === 'score5') return scoreLeads(5);
   if (d.do === 'scoreall') return confirm(`Read all ${waiting().length} leads? This uses your API credits and takes a while. Keep this tab open.`) && scoreLeads(Infinity);
