@@ -48,3 +48,7 @@ table.leads .tag{white-space:nowrap;display:inline-block;margin-bottom:2px}
 .tip{position:relative;display:inline-block}
 .tiptext{display:none;position:absolute;left:0;top:calc(100% + 4px);z-index:5;width:240px;padding:8px 10px;border-radius:8px;background:#1f2933;color:#fff;font-size:13px;white-space:normal;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .tip:hover .tiptext,.tip:focus-within .tiptext{display:block}
+
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.filters label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#66717e}
+.filters select,.filters input{width:100%;font-size:14px;padding:6px 8px;box-sizing:border-box}

@@ -23,7 +23,7 @@ const phone = (p) => (p.digits ? `${role() === 'Owner' ? `••••${p.digits
 const when = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '');
 
 let data = null, bookings = [], actions = JSON.parse(safeGet('sld-actions') || '[]');
-let ui = { tab: 'list', lead: null, shown: 50, owner: '', group: '', project: '', dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
+let ui = { tab: 'list', lead: null, shown: 50, f: {}, dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
 function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function act(a) {
   actions.push({ ...a, at: `${TODAY}T${new Date().toTimeString().slice(0, 5)}`, by: role() });
@@ -37,7 +37,7 @@ const toast = (t) => { const e = $('#toast'); e.textContent = t; e.style.display
 
 $('#role').innerHTML = [...TEAM, 'Sales head', 'Owner'].map((r) => `<option>${r}</option>`).join('');
 $('#role').value = 'Sales head';
-$('#role').onchange = () => { ui.lead = null; ui.tab = 'list'; ui.shown = 50; render(); };
+$('#role').onchange = () => { ui.f = {}; ui.lead = null; ui.tab = 'list'; ui.shown = 50; render(); };
 $('#lang').onchange = () => render();
 
 const translated = (r, field) => r[`${field}_${$('#lang').value}`] || r[field];
@@ -125,6 +125,44 @@ function reviewTable(leads, whyTitle, why, actions) {
 <td data-label="Your decision">${actions(l)}</td></tr>`).join('')}</tbody></table>`;
 }
 
+// Filters on the lead list. Every one that is set must match.
+const countText = (leads, mine) => `${leads.length === mine.length ? `${mine.length} leads` : `${leads.length} of ${mine.length} leads`}, hottest first, then oldest`;
+const results = (leads) => (leads.length ? table(leads.slice(0, ui.shown)) + more(leads.length) : '<p class="muted">No leads match these filters.</p>');
+const reachOf = (l) => (l.phone.status === 'ok' ? 'Has phone' : l.handle ? 'Instagram only' : l.email ? 'Email only' : 'No way to reach');
+const dueOf = (l) => {
+  const day = l.due?.slice(0, 10);
+  if (!day) return 'No date';
+  if (day === TODAY) return 'Due today';
+  return day > TODAY ? 'Due later' : l.outcomes?.length ? '' : 'Overdue';
+};
+function contactMatches(l, q) {
+  const digits = q.replace(/\D/g, '');
+  // The read only Owner view can search only what it can see.
+  const number = readOnly() ? l.phone.digits?.slice(-4) : l.phone.digits;
+  if (digits && /^[\d\s+()-]+$/.test(q)) return (number || '').includes(digits.length > 10 ? digits.slice(-10) : digits);
+  return !readOnly() && [l.handle && `@${l.handle}`, l.email].some((v) => v && v.toLowerCase().includes(q));
+}
+function filtered(s) {
+  let mine = s.leads.filter((l) => l.result?.group !== 'Likely junk');
+  if (TEAM.includes(role())) mine = mine.filter((l) => l.owner === role());
+  const f = ui.f, name = (f.name || '').trim().toLowerCase(), q = (f.contact || '').trim().toLowerCase();
+  const leads = mine.filter((l) => (!f.priority || (l.result ? l.result.priority || l.result.group : 'Unscored') === f.priority)
+    && (!name || `${l.name} ${l.id}`.toLowerCase().includes(name))
+    && (!q || contactMatches(l, q))
+    && (!f.reach || reachOf(l) === f.reach)
+    && (!f.project || (l.project || 'Not known') === f.project)
+    && (!f.owner || l.owner === f.owner)
+    && (!f.due || dueOf(l) === f.due)
+    && (!f.outcome || (l.outcomes?.at(-1)?.outcome || 'No outcome yet') === f.outcome));
+  return { mine, leads };
+}
+// Only the results are redrawn, so the cursor stays in the search box.
+function applyFilters() {
+  const { mine, leads } = filtered(deskState(data.leads, data.unsure, actions));
+  $('#results').innerHTML = results(leads);
+  $('#count').textContent = countText(leads, mine);
+}
+
 // AI sorting: five leads per request, two requests at a time.
 let ai = { running: false, done: 0, total: 0, cost: 0, error: '', pass: '' };
 const waiting = () => data.leads.filter((l) => !l.result);
@@ -175,15 +213,22 @@ function apply(lead, result) {
 
 const screens = {
   list(s) {
-    let leads = s.leads.filter((l) => l.result?.group !== 'Likely junk');
-    if (TEAM.includes(role())) leads = leads.filter((l) => l.owner === role());
-    if (ui.owner) leads = leads.filter((l) => l.owner === ui.owner);
-    if (ui.group) leads = leads.filter((l) => (l.result?.group || 'Unscored') === ui.group);
-    if (ui.project) leads = leads.filter((l) => l.project === ui.project);
+    const { mine, leads } = filtered(s);
+    const team = TEAM.includes(role());
     const projects = [...new Set(s.leads.map((l) => l.project).filter(Boolean))].sort();
-    return nextSteps() + (isHead() ? aiPanel() : '') + `<div class="row card">${TEAM.includes(role()) ? '' : `<select data-set="owner">${options(TEAM, ui.owner, 'All owners')}</select>`}
-<select data-set="group">${options(['Genuine', 'Not now', 'Unscored'], ui.group, 'All groups')}</select><select data-set="project">${options(projects, ui.project, 'All projects')}</select>
-<span class="muted">${leads.length} leads, hottest first, then oldest</span></div>` + table(leads.slice(0, ui.shown)) + more(leads.length);
+    const pick = (key, label, list) => `<label>${label}<select data-filter="${key}">${options(list, ui.f[key], 'All')}</select></label>`;
+    const type = (key, label, hint) => `<label>${label}<input type="search" data-filter="${key}" value="${esc(ui.f[key])}" placeholder="${hint}"></label>`;
+    return nextSteps() + (isHead() ? aiPanel() : '') + `<div class="card"><div class="filters">
+${pick('priority', 'Priority', ['Hot', 'Warm', 'Cold', 'Not now', 'Unscored'])}
+${type('name', 'Name', 'Name or lead ID')}
+${type('contact', 'Contact', 'Number, handle or email')}
+${pick('reach', 'Contact type', ['Has phone', 'Instagram only', 'Email only', 'No way to reach'])}
+${pick('project', 'Project', [...projects, 'Not known'])}
+${team ? '' : pick('owner', 'Owner', TEAM)}
+${pick('due', 'Call by', ['Overdue', 'Due today', 'Due later', 'No date'])}
+${pick('outcome', 'Call outcome', ['No outcome yet', ...OUTCOMES])}
+</div><div class="row"><span class="muted" id="count">${countText(leads, mine)}</span> <button data-do="clearf">Clear filters</button></div></div>
+<div id="results">${results(leads)}</div>`;
   },
   detail(s) {
     const l = s.leads.find((x) => x.id === ui.lead);
@@ -305,7 +350,8 @@ async function load(files, shipped = {}) {
 
 // What is typed in a row is kept until saved, even if the list redraws.
 document.addEventListener('input', (e) => {
-  const { draft, id } = e.target.dataset;
+  const { draft, id, filter } = e.target.dataset;
+  if (filter) { ui.f[filter] = e.target.value; ui.shown = 50; return applyFilters(); }
   if (!draft) return;
   (ui.drafts[id] ||= {})[draft] = e.target.value;
   if (draft === 'o') e.target.parentElement.querySelector('[data-draft="date"]').hidden = e.target.value !== 'Call back';
@@ -324,6 +370,7 @@ document.addEventListener('click', (e) => {
   if (d.open) { ui.lead = d.open; scrollTo(0, 0); }
   if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.shown = 50; }
   if (d.do === 'demo') return loadDemo();
+  if (d.do === 'clearf') { ui.f = {}; ui.shown = 50; return render(); }
   if (d.do === 'saveout') {
     const x = ui.drafts[d.id] || {};
     if (!x.o) return toast('Pick an outcome first');
