@@ -86,3 +86,6 @@ button.quick.Warm{background:#ffe1bd;color:#7a3e00;border-color:#efb877}
 button.quick.review{background:#ffd5df;color:#9d174d;border-color:#f0a3b8}
 button.quick[aria-pressed="true"]{outline:3px solid #14524a;outline-offset:1px}
 @media (max-width:600px){.scroll table th,.scroll table td{padding:4px;font-size:12px}}
+
+.pager{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0;font-size:14px}
+.pager button:disabled{opacity:.4;cursor:default}

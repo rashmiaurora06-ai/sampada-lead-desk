@@ -23,7 +23,7 @@ const phone = (p) => (p.digits ? `${role() === 'Owner' ? `••••${p.digits
 const when = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '');
 
 let data = null, bookings = [], actions = JSON.parse(safeGet('sld-actions') || '[]');
-let ui = { tab: 'list', lead: null, shown: 50, f: {}, open: {}, dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
+let ui = { tab: 'list', lead: null, page: {}, f: {}, open: {}, dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
 function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function act(a) {
   actions.push({ ...a, at: `${TODAY}T${new Date().toTimeString().slice(0, 5)}`, by: role() });
@@ -37,7 +37,7 @@ const toast = (t) => { const e = $('#toast'); e.textContent = t; e.style.display
 
 $('#role').innerHTML = [...TEAM, 'Sales head', 'Owner'].map((r) => `<option>${r}</option>`).join('');
 $('#role').value = 'Sales head';
-$('#role').onchange = () => { ui.f = {}; ui.lead = null; ui.tab = 'list'; ui.shown = 50; render(); };
+$('#role').onchange = () => { ui.f = {}; ui.lead = null; ui.tab = 'list'; ui.page = {}; render(); };
 $('#lang').onchange = () => render();
 
 const translated = (r, field) => r[`${field}_${$('#lang').value}`] || r[field];
@@ -50,7 +50,16 @@ const badge = (l) => {
 const conf = (l) => (l.result?.confidence == null ? 'Not scored' : l.result.confidence >= 0.85 ? 'High' : l.result.confidence >= 0.75 ? 'Medium' : 'Low');
 const card = (l, extra = '') => `<div class="card lead" data-open="${l.id}"><div class="row"><strong>${esc(l.name)}</strong>${badge(l)}${l.callback ? '<span class="tag">Call back</span>' : ''}${l.result?.redirect_from ? `<span class="tag">Redirected from ${esc(l.result.redirect_from)}</span>` : ''}<span class="muted">${l.id}</span></div>
 <div>${esc(reason(l))}</div><div class="muted">${esc(l.project || 'Project not known')} · ${esc(mask(l.budgetText) || (l.budget ? `${l.budget.max ?? l.budget.min + '+'} lakh` : 'Budget not known'))} · ${esc(l.channels.join(', '))} · ${esc(phone(l.phone))}${l.owner ? ` · ${l.owner}, due ${when(l.due)}` : ''}${l.followUp ? ` · follow up ${l.followUp}` : ''}</div>${extra}</div>`;
-const more = (n) => (n > ui.shown ? `<button data-do="more">Show more (${n - ui.shown} left)</button>` : '');
+// Fifteen rows to a page. Each table keeps its own page.
+const PER_PAGE = 15;
+const pageOf = (key, n) => Math.min(ui.page[key] || 0, Math.max(0, Math.ceil(n / PER_PAGE) - 1));
+const slice = (key, list) => { const p = pageOf(key, list.length); return list.slice(p * PER_PAGE, (p + 1) * PER_PAGE); };
+function pager(key, n) {
+  if (n <= PER_PAGE) return '';
+  const p = pageOf(key, n), last = Math.ceil(n / PER_PAGE) - 1;
+  const go = (to, label, off) => `<button data-page="${key}" data-to="${to}" ${off ? 'disabled' : ''}>${label}</button>`;
+  return `<nav class="pager" aria-label="Pages">${go(0, 'First', p === 0)}${go(p - 1, 'Previous', p === 0)}<span>Rows ${p * PER_PAGE + 1} to ${Math.min(n, (p + 1) * PER_PAGE)} of ${n} · Page ${p + 1} of ${last + 1}</span>${go(p + 1, 'Next', p === last)}${go(last, 'Last', p === last)}</nav>`;
+}
 const options = (list, value, all) => `<option value="">${all}</option>` + list.map((o) => `<option ${o === value ? 'selected' : ''}>${esc(o)}</option>`).join('');
 
 // Files picked on the start screen, kept until Next is pressed.
@@ -127,7 +136,7 @@ function reviewTable(leads, whyTitle, why, actions) {
 
 // Filters on the lead list. Every one that is set must match.
 const countText = (leads, mine) => `${leads.length === mine.length ? `${mine.length} leads` : `${leads.length} of ${mine.length} leads`}, hottest first, then oldest`;
-const results = (leads) => (leads.length ? table(leads.slice(0, ui.shown)) + more(leads.length) : '<p class="muted">No leads match these filters.</p>');
+const results = (leads) => (leads.length ? table(slice('list', leads)) + pager('list', leads.length) : '<p class="muted">No leads match these filters.</p>');
 const reachOf = (l) => (l.phone.status === 'ok' ? 'Has phone' : l.handle ? 'Instagram only' : l.email ? 'Email only' : 'No way to reach');
 // Lateness is flagged only for Hot and Warm leads that have no outcome yet.
 function daysLate(l) {
@@ -285,13 +294,13 @@ ${isHead() ? `<div class="card row"><strong>Sales head only</strong><input id="o
     const section = (t, n, html) => `<h3>${t} (${n})</h3>${html || '<p class="muted">Nothing here.</p>'}`;
     const pair = (u) => [u.a, u.b].map((id) => byId.get(id));
     const person = (l) => `<button class="link" data-open="${l.id}">${esc(l.name)}</button><div class="muted">${l.id} · ${esc(l.channels.join(', '))}</div><div>${esc(phone(l.phone))}</div><div class="muted">${esc(l.project || 'Project not known')}</div>`;
-    return section('Likely junk', junk.length, junk.length ? reviewTable(junk.slice(0, ui.shown), 'Why it looks like junk', (l) => esc(reason(l)),
-        (l) => `<button data-restore="${l.id}">Restore</button> <button data-junk="${l.id}">Confirm junk</button>`) + more(junk.length) : '')
-      + section('Needs review', unsureLeads.length, unsureLeads.length ? reviewTable(unsureLeads.slice(0, ui.shown), 'Why it needs review',
-        (l) => `<strong>${whyReview(l)}</strong><div>${esc(reason(l))}</div>`, (l) => `<button data-open="${l.id}">Open and decide</button>`) : '')
-      + section('Removal requests', removals.length, removals.length ? reviewTable(removals, 'Why it is here', () => 'They asked to be removed, so contact stops',
-        (l) => `<button data-remove="${l.id}">Complete removal</button>`) : '')
-      + section('Unsure merges', s.unsure.length, s.unsure.length ? `<table class="leads"><thead><tr><th>First lead</th><th>Second lead</th><th>Why it needs review</th><th>Your decision</th></tr></thead><tbody>${s.unsure.slice(0, 20).map((u) => { const [x, y] = pair(u); return `<tr><td data-label="First lead">${person(x)}</td><td data-label="Second lead">${person(y)}</td><td data-label="Why it needs review">${esc(u.why)}</td><td data-label="Your decision"><button data-merge="${u.a}|${u.b}">Merge</button> <button data-reject="${u.a}|${u.b}">Not the same person</button></td></tr>`; }).join('')}</tbody></table>` + (s.unsure.length > 20 ? '<p class="muted">Showing the first 20.</p>' : '') : '');
+    return section('Likely junk', junk.length, junk.length ? reviewTable(slice('junk', junk), 'Why it looks like junk', (l) => esc(reason(l)),
+        (l) => `<button data-restore="${l.id}">Restore</button> <button data-junk="${l.id}">Confirm junk</button>`) + pager('junk', junk.length) : '')
+      + section('Needs review', unsureLeads.length, unsureLeads.length ? reviewTable(slice('review', unsureLeads), 'Why it needs review',
+        (l) => `<strong>${whyReview(l)}</strong><div>${esc(reason(l))}</div>`, (l) => `<button data-open="${l.id}">Open and decide</button>`) + pager('review', unsureLeads.length) : '')
+      + section('Removal requests', removals.length, removals.length ? reviewTable(slice('removal', removals), 'Why it is here', () => 'They asked to be removed, so contact stops',
+        (l) => `<button data-remove="${l.id}">Complete removal</button>`) + pager('removal', removals.length) : '')
+      + section('Unsure merges', s.unsure.length, s.unsure.length ? `<table class="leads"><thead><tr><th>First lead</th><th>Second lead</th><th>Why it needs review</th><th>Your decision</th></tr></thead><tbody>${slice('merge', s.unsure).map((u) => { const [x, y] = pair(u); return `<tr><td data-label="First lead">${person(x)}</td><td data-label="Second lead">${person(y)}</td><td data-label="Why it needs review">${esc(u.why)}</td><td data-label="Your decision"><button data-merge="${u.a}|${u.b}">Merge</button> <button data-reject="${u.a}|${u.b}">Not the same person</button></td></tr>`; }).join('')}</tbody></table>` + pager('merge', s.unsure.length) : '');
   },
   metrics(s) {
     // Who sorted each lead is taken from before any changes by people.
@@ -413,17 +422,18 @@ async function load(files, shipped = {}) {
 document.addEventListener('toggle', (e) => { const k = e.target.dataset?.fold; if (k) ui.open[k] = e.target.open; }, true);
 document.addEventListener('input', (e) => {
   const { draft, id, filter } = e.target.dataset;
-  if (filter) { ui.f[filter] = e.target.value; ui.shown = 50; return applyFilters(); }
+  if (filter) { ui.f[filter] = e.target.value; ui.page = {}; return applyFilters(); }
   if (!draft) return;
   (ui.drafts[id] ||= {})[draft] = e.target.value;
   if (draft === 'o') e.target.parentElement.querySelector('[data-draft="date"]').hidden = e.target.value !== 'Call back';
 });
-document.addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { ui[k] = e.target.value; ui.shown = 50; render(); } });
+document.addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { ui[k] = e.target.value; ui.page = {}; render(); } });
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-tab],[data-open],[data-do],[data-outcome],[data-why],[data-restore],[data-junk],[data-remove],[data-merge],[data-reject],[data-book],[data-quick]');
+  const t = e.target.closest('[data-tab],[data-open],[data-do],[data-outcome],[data-why],[data-restore],[data-junk],[data-remove],[data-merge],[data-reject],[data-book],[data-quick],[data-page]');
   if (!t) return;
   const d = t.dataset, id = ui.lead;
-  if (d.quick) { ui.f = { ...QUICK[d.quick][1] }; ui.shown = 50; return render(); }
+  if (d.page) { ui.page[d.page] = +d.to; const at = t.closest('nav').previousElementSibling; const y = at.getBoundingClientRect().top + scrollY - 8; render(); return scrollTo(0, Math.min(y, scrollY)); }
+  if (d.quick) { ui.f = { ...QUICK[d.quick][1] }; ui.page = {}; return render(); }
   if (d.restore) return act({ type: 'override', id: d.restore, group: 'Genuine', priority: 'Warm', why: 'Restored from review pile' });
   if (d.junk) return act({ type: 'confirmJunk', id: d.junk });
   if (d.remove) return confirm('Remove this person from the lead desk?') && act({ type: 'remove', id: d.remove });
@@ -431,9 +441,9 @@ document.addEventListener('click', (e) => {
   if (d.reject) { const [a, b] = d.reject.split('|'); return act({ type: 'rejectMerge', id: a, other: b }); }
   if (d.book) { const [booking, lead] = d.book.split('|'); return act({ type: 'booking', booking, id: lead }); }
   if (d.open) { ui.lead = d.open; scrollTo(0, 0); }
-  if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.shown = 50; }
+  if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.page = {}; }
   if (d.do === 'demo') return loadDemo();
-  if (d.do === 'clearf') { ui.f = {}; ui.shown = 50; return render(); }
+  if (d.do === 'clearf') { ui.f = {}; ui.page = {}; return render(); }
   if (d.do === 'saveout') {
     const x = ui.drafts[d.id] || {};
     if (!x.o) return toast('Pick an outcome first');
@@ -449,7 +459,6 @@ document.addEventListener('click', (e) => {
   if (d.do === 'scoreall') return confirm(`Read all ${waiting().length} leads? This uses your API credits and takes a while. Keep this tab open.`) && scoreLeads(Infinity);
   if (d.do === 'stop') ai.running = false;
   if (d.do === 'back') ui.lead = null;
-  if (d.do === 'more') ui.shown += 50;
   if (d.do === 'reset') { actions = []; try { localStorage.removeItem('sld-actions'); } catch {} }
   if (d.do === 'copy') return navigator.clipboard.writeText($('#reply').textContent).then(() => toast('Copied. Nothing was sent.'));
   if (d.do === 'copyrow') {
