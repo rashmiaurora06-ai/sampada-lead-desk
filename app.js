@@ -23,7 +23,7 @@ const phone = (p) => (p.digits ? `${role() === 'Owner' ? `••••${p.digits
 const when = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '');
 
 let data = null, bookings = [], actions = JSON.parse(safeGet('sld-actions') || '[]');
-let ui = { tab: 'list', lead: null, shown: 50, owner: '', group: '', project: '', dim: 'Channel', from: '2026-10-05', to: TODAY };
+let ui = { tab: 'list', lead: null, shown: 50, owner: '', group: '', project: '', dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
 function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function act(a) {
   actions.push({ ...a, at: `${TODAY}T${new Date().toTimeString().slice(0, 5)}`, by: role() });
@@ -65,7 +65,33 @@ function showChosen() {
     : '<p role="alert">Add at least one channel file.</p>');
 }
 // What to do once the leads are on screen.
-const nextSteps = () => `<div class="card"><strong>What to do next</strong><ol><li>Click any lead to see the reason, brief and history.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol></div>`;
+const nextSteps = () => `<div class="card"><strong>What to do next</strong><ol><li>Click a name to see the brief and history. Tap a number to call, then save the outcome.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol></div>`;
+
+// A dialling link, only for real looking numbers and never in the read only Owner view.
+const callLink = (p) => (p.status === 'ok' && !readOnly() ? `<a href="tel:${/^[6-9]\d{9}$/.test(p.digits) ? '+91' : '+'}${p.digits}" title="Tap to call">${esc(phone(p))}</a>` : esc(phone(p)));
+const shortDate = (s) => (s ? `${+s.slice(8, 10)} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+s.slice(5, 7) - 1]}, ${s.slice(11, 16)}` : '');
+const lastOutcome = (l) => { const o = l.outcomes?.at(-1); return o ? `<div class="muted">Last: ${esc(o.outcome)}${o.date ? ' on ' + esc(o.date) : ''}${o.note ? '. ' + esc(o.note) : ''}</div>` : ''; };
+function outcomeCell(l) {
+  if (readOnly() || !(isHead() || l.owner === role())) return lastOutcome(l) || '<span class="muted">Not recorded</span>';
+  const d = ui.drafts[l.id] || {};
+  return `<div class="out"><select data-draft="o" data-id="${l.id}" aria-label="Outcome for ${esc(l.name)}">${options(OUTCOMES, d.o, 'Outcome')}</select>
+<input type="date" data-draft="date" data-id="${l.id}" min="${TODAY}" value="${esc(d.date)}" aria-label="Call back date" ${d.o === 'Call back' ? '' : 'hidden'}>
+<input type="text" data-draft="note" data-id="${l.id}" maxlength="200" placeholder="Call note" value="${esc(d.note)}" aria-label="Call note for ${esc(l.name)}">
+<button data-do="saveout" data-id="${l.id}">Save</button></div>${lastOutcome(l)}`;
+}
+function table(leads) {
+  const head = !TEAM.includes(role());
+  const row = (l) => `<tr>
+<td data-label="Priority">${badge(l)}${l.callback ? ' <span class="tag">Call back</span>' : ''}</td>
+<td data-label="Name"><button class="link" data-open="${l.id}">${esc(l.name)}</button><div class="muted">${l.id} · ${esc(l.channels.join(', '))}</div></td>
+<td data-label="Phone" class="nowrap">${callLink(l.phone)}</td>
+<td data-label="Why">${esc(reason(l))}${l.result?.redirect_from ? ` <span class="tag">Redirected from ${esc(l.result.redirect_from)}</span>` : ''}</td>
+<td data-label="Project">${esc(l.project || 'Not known')}<div class="muted">${esc(mask(l.budgetText) || (l.budget ? `${l.budget.max ?? l.budget.min + '+'} lakh` : ''))}</div></td>
+${head ? `<td data-label="Owner">${esc(l.owner)}</td>` : ''}
+<td data-label="Call by" class="nowrap">${shortDate(l.due)}${!l.outcomes?.length && l.due && l.due.slice(0, 10) < TODAY ? ' <span class="tag junk-late">Overdue</span>' : ''}${l.followUp ? `<div class="muted">Follow up ${esc(l.followUp)}</div>` : ''}</td>
+<td data-label="Outcome">${outcomeCell(l)}</td></tr>`;
+  return `<table class="leads"><thead><tr><th>Priority</th><th>Name</th><th>Phone</th><th>Why</th><th>Project</th>${head ? '<th>Owner</th>' : ''}<th>Call by</th><th>Call outcome</th></tr></thead><tbody>${leads.map(row).join('')}</tbody></table>`;
+}
 
 // AI sorting: five leads per request, two requests at a time.
 let ai = { running: false, done: 0, total: 0, cost: 0, error: '', pass: '' };
@@ -125,7 +151,7 @@ const screens = {
     const projects = [...new Set(s.leads.map((l) => l.project).filter(Boolean))].sort();
     return nextSteps() + (isHead() ? aiPanel() : '') + `<div class="row card">${TEAM.includes(role()) ? '' : `<select data-set="owner">${options(TEAM, ui.owner, 'All owners')}</select>`}
 <select data-set="group">${options(['Genuine', 'Not now', 'Unscored'], ui.group, 'All groups')}</select><select data-set="project">${options(projects, ui.project, 'All projects')}</select>
-<span class="muted">${leads.length} leads, hottest first, then oldest</span></div>` + leads.slice(0, ui.shown).map((l) => card(l)).join('') + more(leads.length);
+<span class="muted">${leads.length} leads, hottest first, then oldest</span></div>` + table(leads.slice(0, ui.shown)) + more(leads.length);
   },
   detail(s) {
     const l = s.leads.find((x) => x.id === ui.lead);
@@ -133,13 +159,13 @@ const screens = {
     const r = l.result || {};
     const mine = !readOnly() && (isHead() || l.owner === role());
     return `<button data-do="back">← Back</button>
-<div class="card"><div class="row"><strong>${esc(l.name)}</strong>${badge(l)}<span class="muted">${l.id} · ${esc(phone(l.phone))}</span></div>
+<div class="card"><div class="row"><strong>${esc(l.name)}</strong>${badge(l)}<span class="muted">${l.id} · ${callLink(l.phone)}</span></div>
 <p>${esc(reason(l))}</p><div class="muted">Confidence: ${conf(l)} · Owner: ${l.owner || 'Sales head'} · Due: ${when(l.due)} · Lead type: ${esc(r.lead_type || 'Not set')}</div>
 <p><strong>Brief</strong></p><pre>${esc(translated(r, 'brief') || 'No brief yet. It is written when the AI reads a Genuine lead.')}</pre>
 ${r.suggested_reply ? `<p><strong>Suggested reply</strong></p><pre id="reply">${esc(r.suggested_reply)}</pre>${mine ? '<button data-do="copy">Copy reply</button>' : ''}` : ''}
 <p class="muted">Rules that fired: ${esc(l.signals?.join(', ') || 'none')}${l.removalRequested ? '. This person may have asked to be removed.' : ''}</p></div>
 <div class="card"><strong>Every channel touch (${l.touches.length})</strong>${l.touches.map((t) => `<p>${when(t.arrived)} · ${esc(t.channel)} · ${esc(t.campaign || t.handle)}<br><span class="muted">${esc(mask(t.message || t.budgetText || t.callStatus) || 'No message')}</span></p>`).join('')}</div>
-${mine ? `<div class="card"><strong>Tap an outcome</strong><div class="row">${OUTCOMES.map((o) => `<button data-outcome="${o}">${o}</button>`).join('')}<label class="muted">Call back date <input type="date" id="cbdate" min="${TODAY}"></label></div></div>
+${mine ? `<div class="card"><strong>Tap an outcome</strong><div class="row"><input type="text" id="note" maxlength="200" placeholder="Call note (optional), then tap an outcome" aria-label="Call note" style="width:100%"></div>${lastOutcome(l)}<div class="row">${OUTCOMES.map((o) => `<button data-outcome="${o}">${o}</button>`).join('')}<label class="muted">Call back date <input type="date" id="cbdate" min="${TODAY}"></label></div></div>
 <div class="card"><strong>Override</strong><div class="row"><select id="og"><option>Genuine</option><option>Not now</option><option>Likely junk</option></select><select id="op"><option>Hot</option><option selected>Warm</option><option>Cold</option></select></div>
 <p class="muted">Tap a reason to save the change:</p><div class="row">${WHY.map((w) => `<button data-why="${w}">${w}</button>`).join('')}</div></div>` : ''}
 ${isHead() ? `<div class="card row"><strong>Sales head only</strong><input id="other" placeholder="Lead ID to merge, e.g. L-0002"><button data-do="merge">Merge</button>${l.touches.length > 1 ? '<button data-do="split">Split into separate leads</button>' : ''}</div>` : ''}
@@ -240,6 +266,13 @@ async function load(files, shipped = {}) {
   } catch (e) { console.error(e); toast('Could not read the files. Check that they are the original exports.'); }
 }
 
+// What is typed in a row is kept until saved, even if the list redraws.
+document.addEventListener('input', (e) => {
+  const { draft, id } = e.target.dataset;
+  if (!draft) return;
+  (ui.drafts[id] ||= {})[draft] = e.target.value;
+  if (draft === 'o') e.target.parentElement.querySelector('[data-draft="date"]').hidden = e.target.value !== 'Call back';
+});
 document.addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { ui[k] = e.target.value; ui.shown = 50; render(); } });
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-tab],[data-open],[data-do],[data-outcome],[data-why],[data-restore],[data-junk],[data-remove],[data-merge],[data-reject],[data-book]');
@@ -254,6 +287,14 @@ document.addEventListener('click', (e) => {
   if (d.open) { ui.lead = d.open; scrollTo(0, 0); }
   if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.shown = 50; }
   if (d.do === 'demo') return loadDemo();
+  if (d.do === 'saveout') {
+    const x = ui.drafts[d.id] || {};
+    if (!x.o) return toast('Pick an outcome first');
+    if (x.o === 'Call back' && !x.date) return toast('Pick the call back date first');
+    delete ui.drafts[d.id];
+    act({ type: 'outcome', id: d.id, outcome: x.o, date: x.o === 'Call back' ? x.date : '', note: (x.note || '').trim() });
+    return toast('Outcome saved');
+  }
   if (d.do === 'peek') { const p = $('#pass'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; t.textContent = show ? 'Hide' : 'Show'; t.setAttribute('aria-pressed', show); return; }
   if (d.do === 'next') return load([...chosen.values()]);
   if (d.do === 'export') return exportScores();
@@ -273,7 +314,7 @@ document.addEventListener('click', (e) => {
   if (d.outcome) {
     const date = d.outcome === 'Call back' ? $('#cbdate').value : '';
     if (d.outcome === 'Call back' && !date) return toast('Pick the call back date first');
-    act({ type: 'outcome', id, outcome: d.outcome, date });
+    act({ type: 'outcome', id, outcome: d.outcome, date, note: $('#note').value.trim() });
     return toast('Outcome saved');
   }
   if (d.why) { act({ type: 'override', id, group: $('#og').value, priority: $('#op').value, why: d.why }); return toast('Change saved'); }

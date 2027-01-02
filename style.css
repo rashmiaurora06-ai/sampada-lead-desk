@@ -24,3 +24,21 @@ pre{white-space:pre-wrap;font:inherit;margin:0}
 #toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#17202a;color:#fff;border-radius:8px;padding:8px 14px;display:none}
 .tag.pass { background: #d9f2dd; color: #14532d; }
 header a { color: inherit; }
+
+main{max-width:1320px}
+table.leads{border:1px solid #dde2e8;font-size:14px}
+table.leads th,table.leads td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid #e6eaee}
+table.leads th{background:#eef3f2;font-size:12px}
+.nowrap{white-space:nowrap}
+button.link{border:0;background:none;padding:0;font-weight:600;color:#14524a;text-decoration:underline;text-align:left}
+.junk-late{background:#c0392b;color:#fff}
+.out{display:flex;flex-direction:column;gap:4px;min-width:150px}
+.out select,.out input,.out button{font-size:13px;padding:4px 6px;width:100%}
+.out [hidden]{display:none}
+@media (max-width:900px){
+  table.leads,table.leads tbody,table.leads tr,table.leads td{display:block;width:100%}
+  table.leads thead{display:none}
+  table.leads tr{border-bottom:8px solid #faf8f4;padding:6px 0}
+  table.leads td{border:0;padding:3px 10px}
+  table.leads td::before{content:attr(data-label);display:block;font-size:11px;color:#66717e}
+}
