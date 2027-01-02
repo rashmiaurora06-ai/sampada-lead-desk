@@ -3,7 +3,7 @@ import { TEAM, TODAY, DIMENSIONS, deskState, report, parseBookings, suggestMatch
 import { buildRecord, recordKey } from './lib/scoring.js';
 import { loadScores, saveScore } from './lib/cache.js';
 
-const OUTCOMES = ['No answer', 'Visit planned', 'Booking in progress', 'Booked', 'Not interested', 'Wrong number', 'Broker', 'Call back'];
+const OUTCOMES = ['No answer', 'Visit planned', 'Booking in progress', 'Booked', 'Not interested', 'Wrong number', 'Broker', 'Call back', 'Message sent, waiting for number'];
 const WHY = ['Real buyer', 'Broker or vendor', 'Wrong or fake number', 'Budget or project fit', 'Buying later', 'Other'];
 const RULE_TEXT = {
   'Asked to be removed, so contact stops': { gu: 'કાઢી નાખવા કહ્યું છે, તેથી સંપર્ક બંધ', hi: 'हटाने को कहा है, इसलिए संपर्क बंद' },
@@ -65,10 +65,22 @@ function showChosen() {
     : '<p role="alert">Add at least one channel file.</p>');
 }
 // What to do once the leads are on screen.
-const nextSteps = () => `<div class="card"><strong>What to do next</strong><ol><li>Click a name to see the brief and history. Tap a number to call, then save the outcome.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol></div>`;
+const nextSteps = () => `<div class="card"><strong>What to do next</strong><ol><li>Click a name to see the brief and history. Tap a number to call, or copy the reply if there is no number. Then save the outcome.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol></div>`;
 
 // A dialling link, only for real looking numbers and never in the read only Owner view.
 const callLink = (p) => (p.status === 'ok' && !readOnly() ? `<a href="tel:${/^[6-9]\d{9}$/.test(p.digits) ? '+91' : '+'}${p.digits}" title="Tap to call">${esc(phone(p))}</a>` : esc(phone(p)));
+// How to reach a lead: phone first, then the Instagram handle or email they came with.
+const ASK_NUMBER = 'Thank you for your message. Please share your phone number or a good time for us to call you.';
+const replyFor = (l) => l.result?.suggested_reply || ASK_NUMBER;
+function contact(l) {
+  if (l.phone.status === 'ok') return callLink(l.phone);
+  const bad = l.phone.digits ? `<div class="muted">${esc(phone(l.phone))}</div>` : '';
+  const junk = l.result?.group === 'Likely junk';
+  const may = !readOnly() && !junk && (isHead() || l.owner === role());
+  if (l.handle) return `${bad}<div>Instagram: ${readOnly() ? 'hidden' : '@' + esc(l.handle)}</div>${may ? `<button data-do="copyrow" data-id="${l.id}">Copy reply</button>` : ''}`;
+  if (l.email) return `${bad}<div>${readOnly() ? 'Email on file' : `<a href="mailto:${esc(l.email)}${may ? `?body=${encodeURIComponent(replyFor(l))}` : ''}">${esc(l.email)}</a>`}</div>`;
+  return `${bad}<strong>No way to reach</strong>`;
+}
 const shortDate = (s) => (s ? `${+s.slice(8, 10)} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+s.slice(5, 7) - 1]}, ${s.slice(11, 16)}` : '');
 const lastOutcome = (l) => { const o = l.outcomes?.at(-1); return o ? `<div class="muted">Last: ${esc(o.outcome)}${o.date ? ' on ' + esc(o.date) : ''}${o.note ? '. ' + esc(o.note) : ''}</div>` : ''; };
 function outcomeCell(l) {
@@ -84,13 +96,13 @@ function table(leads) {
   const row = (l) => `<tr>
 <td data-label="Priority">${badge(l)}${l.callback ? ' <span class="tag">Call back</span>' : ''}</td>
 <td data-label="Name"><button class="link" data-open="${l.id}">${esc(l.name)}</button><div class="muted">${l.id} · ${esc(l.channels.join(', '))}</div></td>
-<td data-label="Phone" class="nowrap">${callLink(l.phone)}</td>
+<td data-label="Contact">${contact(l)}</td>
 <td data-label="Why">${esc(reason(l))}${l.result?.redirect_from ? ` <span class="tag">Redirected from ${esc(l.result.redirect_from)}</span>` : ''}</td>
 <td data-label="Project">${esc(l.project || 'Not known')}<div class="muted">${esc(mask(l.budgetText) || (l.budget ? `${l.budget.max ?? l.budget.min + '+'} lakh` : ''))}</div></td>
 ${head ? `<td data-label="Owner">${esc(l.owner)}</td>` : ''}
 <td data-label="Call by" class="nowrap">${shortDate(l.due)}${!l.outcomes?.length && l.due && l.due.slice(0, 10) < TODAY ? ' <span class="tag junk-late">Overdue</span>' : ''}${l.followUp ? `<div class="muted">Follow up ${esc(l.followUp)}</div>` : ''}</td>
 <td data-label="Outcome">${outcomeCell(l)}</td></tr>`;
-  return `<table class="leads"><thead><tr><th>Priority</th><th>Name</th><th>Phone</th><th>Why</th><th>Project</th>${head ? '<th>Owner</th>' : ''}<th>Call by</th><th>Call outcome</th></tr></thead><tbody>${leads.map(row).join('')}</tbody></table>`;
+  return `<table class="leads"><thead><tr><th>Priority</th><th>Name</th><th>Contact</th><th>Why</th><th>Project</th>${head ? '<th>Owner</th>' : ''}<th>Call by</th><th>Call outcome</th></tr></thead><tbody>${leads.map(row).join('')}</tbody></table>`;
 }
 
 // Why a person has to look, worked out from the lead and the AI's confidence.
@@ -100,10 +112,10 @@ const whyReview = (l) => {
   return 'Signals conflict or there is too little to decide';
 };
 function reviewTable(leads, whyTitle, why, actions) {
-  return `<table class="leads"><thead><tr><th>Priority</th><th>Name</th><th>Phone</th><th>${whyTitle}</th><th>Project</th><th>Owner</th><th>Your decision</th></tr></thead><tbody>${leads.map((l) => `<tr>
+  return `<table class="leads"><thead><tr><th>Priority</th><th>Name</th><th>Contact</th><th>${whyTitle}</th><th>Project</th><th>Owner</th><th>Your decision</th></tr></thead><tbody>${leads.map((l) => `<tr>
 <td data-label="Priority">${badge(l)}</td>
 <td data-label="Name"><button class="link" data-open="${l.id}">${esc(l.name)}</button><div class="muted">${l.id} · ${esc(l.channels.join(', '))}</div></td>
-<td data-label="Phone" class="nowrap">${callLink(l.phone)}</td>
+<td data-label="Contact">${contact(l)}</td>
 <td data-label="${whyTitle}">${why(l)}</td>
 <td data-label="Project">${esc(l.project || 'Not known')}</td>
 <td data-label="Owner">${esc(l.owner || 'Not assigned')}</td>
@@ -176,7 +188,7 @@ const screens = {
     const r = l.result || {};
     const mine = !readOnly() && (isHead() || l.owner === role());
     return `<button data-do="back">← Back</button>
-<div class="card"><div class="row"><strong>${esc(l.name)}</strong>${badge(l)}<span class="muted">${l.id} · ${callLink(l.phone)}</span></div>
+<div class="card"><div class="row"><strong>${esc(l.name)}</strong>${badge(l)}<span class="muted">${l.id}</span></div><div class="row">${contact(l)}</div>
 <p>${esc(reason(l))}</p><div class="muted">Confidence: ${conf(l)} · Owner: ${l.owner || 'Sales head'} · Due: ${when(l.due)} · Lead type: ${esc(r.lead_type || 'Not set')}</div>
 <p><strong>Brief</strong></p><pre>${esc(translated(r, 'brief') || 'No brief yet. It is written when the AI reads a Genuine lead.')}</pre>
 ${r.suggested_reply ? `<p><strong>Suggested reply</strong></p><pre id="reply">${esc(r.suggested_reply)}</pre>${mine ? '<button data-do="copy">Copy reply</button>' : ''}` : ''}
@@ -327,6 +339,10 @@ document.addEventListener('click', (e) => {
   if (d.do === 'more') ui.shown += 50;
   if (d.do === 'reset') { actions = []; try { localStorage.removeItem('sld-actions'); } catch {} }
   if (d.do === 'copy') return navigator.clipboard.writeText($('#reply').textContent).then(() => toast('Copied. Nothing was sent.'));
+  if (d.do === 'copyrow') {
+    const lead = deskState(data.leads, data.unsure, actions).leads.find((l) => l.id === d.id);
+    return navigator.clipboard.writeText(replyFor(lead)).then(() => toast('Reply copied. Send it on Instagram. Nothing was sent.'));
+  }
   if (d.do === 'split') return act({ type: 'split', id });
   if (d.do === 'merge') {
     const other = $('#other').value.trim().toUpperCase();
