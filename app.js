@@ -18,7 +18,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // Numbers typed inside messages are cut to the last four digits as well.
 const mask = (s) => String(s ?? '').replace(/\+?\d[\d\s-]{7,}\d/g, (m) => '••••' + m.replace(/\D/g, '').slice(-4)).replace(/\S+@\S+\.\w+/g, '(email)');
 // The sales team needs the number to call. The owner view is read only, so it stays hidden there.
-const dial = (d) => (/^[6-9]\d{9}$/.test(d) ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : d);
+const dial = (d) => (/^[6-9]\d{9}$/.test(d) ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : d.length > 10 ? `+${d}` : d);
 const phone = (p) => (p.digits ? `${role() === 'Owner' ? `••••${p.digits.slice(-4)}` : dial(p.digits)}${p.status === 'fake' ? ' (looks fake)' : ''}` : 'No number');
 const when = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '');
 
