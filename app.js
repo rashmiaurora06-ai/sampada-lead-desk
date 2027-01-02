@@ -17,7 +17,9 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // Numbers typed inside messages are cut to the last four digits as well.
 const mask = (s) => String(s ?? '').replace(/\+?\d[\d\s-]{7,}\d/g, (m) => '••••' + m.replace(/\D/g, '').slice(-4)).replace(/\S+@\S+\.\w+/g, '(email)');
-const phone = (p) => (p.digits ? `••••${p.digits.slice(-4)}${p.status === 'fake' ? ' (looks fake)' : ''}` : 'No number');
+// The sales team needs the number to call. The owner view is read only, so it stays hidden there.
+const dial = (d) => (/^[6-9]\d{9}$/.test(d) ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : d);
+const phone = (p) => (p.digits ? `${role() === 'Owner' ? `••••${p.digits.slice(-4)}` : dial(p.digits)}${p.status === 'fake' ? ' (looks fake)' : ''}` : 'No number');
 const when = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '');
 
 let data = null, bookings = [], actions = JSON.parse(safeGet('sld-actions') || '[]');
