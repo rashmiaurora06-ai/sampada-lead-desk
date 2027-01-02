@@ -72,8 +72,9 @@ The labels were set by one person acting as sales head. An AI (Claude) reviewed 
 
 - Leads in the same group as the label: 91 of 100 (63 of 100 before review).
 - Junk not caught: T008, T018, T032, T038, T040, T055, T066, T070. In most of these the sign is in a sales note or a short word such as broker or vendor, and the AI is told that such a word alone never makes a lead junk.
+- Changed after this run: a sales team note saying broker or vendor now marks a lead Likely junk (the PRD treats the word alone as only a signal), and the AI instructions are cached to lower cost. The results above do not include these changes. The next run is not a fresh test, because the note rule was written after seeing which leads were missed.
 - Cost: $1.06 for 153 records read by the AI. The other 7 were decided by rules. This is well above the PRD estimate of $0.0013 per call.
-- Limits: one labeller with AI review, a test set chosen to include hard cases, 40 of the 60 messages written by hand, and a merge check that does not test missed duplicates or shared family phones. The prompt was not changed after this run.
+- Limits: one labeller with AI review, a test set chosen to include hard cases, 40 of the 60 messages written by hand, and a merge check that does not test missed duplicates or shared family phones. The prompt has since changed, as noted above.
 
 ## Run the check
     npm install
