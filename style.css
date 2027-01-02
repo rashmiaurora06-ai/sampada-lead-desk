@@ -87,3 +87,22 @@ button.quick[aria-pressed="true"]{outline:3px solid #14524a;outline-offset:1px}
 
 .pager{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0;font-size:14px}
 .pager button:disabled{opacity:.4;cursor:default}
+
+.start{text-align:center;max-width:640px;margin:40px auto}
+.who{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.who button{font-size:18px;padding:14px 22px}
+.who button.head{background:#14524a;color:#fff}
+.tiles3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 14px}
+button.tile{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:14px 16px;border-radius:12px}
+button.tile strong{font-size:34px;line-height:1.1}
+button.tile span{font-size:16px;font-weight:600}
+button.tile.Hot{background:#d3f0dc;color:#14532d;border-color:#9fd3b0}
+button.tile.Warm{background:#ffe1bd;color:#7a3e00;border-color:#efb877}
+button.tile.review{background:#ffd5df;color:#9d174d;border-color:#f0a3b8}
+button.tile.msg{background:#d6e8fa;color:#123a63;border-color:#a8c8ea}
+.next h3{margin:4px 0;font-size:24px}
+.next .out{max-width:420px}
+.bigcontact{font-size:20px;margin:10px 0}
+.bigcontact a{display:inline-block;background:#14524a;color:#fff;border-radius:8px;padding:10px 18px;text-decoration:none}
+.bigcontact a::before{content:'Call ';font-weight:600}
+.bigcontact a[href^="mailto"]::before{content:'Email '}

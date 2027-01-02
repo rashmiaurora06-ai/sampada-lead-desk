@@ -23,7 +23,7 @@ const phone = (p) => (p.digits ? `${role() === 'Owner' ? `••••${p.digits
 const when = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '');
 
 let data = null, bookings = [], actions = JSON.parse(safeGet('sld-actions') || '[]');
-let ui = { tab: 'list', lead: null, page: {}, f: {}, open: {}, dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
+let ui = { tab: 'home', who: safeGet('sld-who') || '', skipped: [], loading: false, lead: null, page: {}, f: {}, open: {}, dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
 function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function act(a) {
   actions.push({ ...a, at: `${TODAY}T${new Date().toTimeString().slice(0, 5)}`, by: role() });
@@ -37,7 +37,19 @@ const toast = (t) => { const e = $('#toast'); e.textContent = t; e.style.display
 
 $('#role').innerHTML = [...TEAM, 'Sales head', 'Owner'].map((r) => `<option>${r}</option>`).join('');
 $('#role').value = 'Sales head';
-$('#role').onchange = () => { ui.f = {}; ui.lead = null; ui.tab = 'list'; ui.page = {}; render(); };
+if (ui.who && [...TEAM, 'Sales head'].includes(ui.who)) $('#role').value = ui.who;
+else ui.who = '';
+// Picking a name is not a sign in. It only chooses whose work to show.
+function pickWho(name) {
+  ui.who = name; $('#role').value = name; ui.f = {}; ui.page = {}; ui.skipped = []; ui.lead = null; ui.tab = 'home';
+  try { localStorage.setItem('sld-who', name); } catch {}
+  render();
+}
+$('#role').onchange = () => {
+  ui.f = {}; ui.lead = null; ui.tab = 'home'; ui.page = {}; ui.skipped = [];
+  if (role() !== 'Owner') { ui.who = role(); try { localStorage.setItem('sld-who', ui.who); } catch {} }
+  render();
+};
 $('#lang').onchange = () => render();
 
 const translated = (r, field) => r[`${field}_${$('#lang').value}`] || r[field];
@@ -248,6 +260,29 @@ function apply(lead, result) {
 }
 
 const screens = {
+  home(s) {
+    const { mine } = filtered({ ...s });
+    const team = TEAM.includes(role());
+    const open = (priority) => mine.filter((l) => l.result?.priority === priority && !l.outcomes?.length).length;
+    const tile = (n, title, hint, css, to) => `<button class="tile ${css}" data-tile="${to}"><strong>${n}</strong><span>${title}</span><small>${hint}</small></button>`;
+    const hour = new Date().getHours();
+    const hello = `Good ${hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'}, ${team ? role() : 'Sales head'}`;
+    const tiles = tile(open('Hot'), 'Hot', 'Call now', 'Hot', 'Hot') + tile(open('Warm'), 'Warm', 'Call today', 'Warm', 'Warm')
+      + tile(mine.filter((l) => special(l, 'Needs message')).length, 'Need a message', 'No phone number', 'msg', 'Needs message')
+      + (team ? '' : tile(mine.filter((l) => l.result?.needs_review === 'yes').length, 'Needs review', 'Your decision', 'review', 'Needs review'));
+    const head = `<div class="row"><h2>${hello}</h2><button data-do="switch">Switch person</button></div><div class="tiles3">${tiles}</div>`;
+    if (!team) {
+      return `${head}<div class="card"><h3>Run the team</h3><div class="row"><button class="primary" data-tab="list">All leads</button><button data-tab="review">Review pile</button><button data-tab="metrics">Success metrics</button><button data-do="newfiles">Import lead files</button></div></div>`;
+    }
+    const queue = mine.filter((l) => !l.outcomes?.length && !ui.skipped.includes(l.id));
+    const l = queue[0];
+    const card = !l ? `<div class="card"><h3>Nothing left in your queue</h3>${ui.skipped.length ? '<button data-do="unskip">Show skipped leads again</button>' : ''}</div>`
+      : `<div class="card next"><div class="muted">Your next lead</div><div class="row"><h3>${esc(l.name)}</h3>${badge(l)}</div>
+<p>${esc(l.project || 'Project not known')}${l.budgetText ? ` · ${esc(mask(l.budgetText))}` : ''}</p><p><strong>Why:</strong> ${esc(reason(l))}</p>
+<div class="bigcontact">${contact(l)}</div>${outcomeCell(l)}
+<div class="row"><button data-open="${l.id}">See brief and history</button><button data-do="skip" data-id="${l.id}">Skip for now</button></div></div>`;
+    return `${head}${card}<button data-tab="list">See all my leads (${mine.length})</button>`;
+  },
   list(s) {
     const { mine, leads } = filtered(s);
     const team = TEAM.includes(role());
@@ -353,20 +388,24 @@ ${rows.map((r) => `<tr><td>${esc(r.key)}</td><td>${r.leads}</td><td>${r.scored}<
   },
 };
 
+const whoButtons = () => `<div class="who">${TEAM.map((t) => `<button data-who="${t}">${t}</button>`).join('')}<button class="head" data-who="Sales head">Sales head</button></div>`;
+const whoScreen = () => `<div class="card start"><h2>Who is working today?</h2><p class="muted">Pick your name to see who to contact first.</p>${whoButtons()}</div>`;
 function render() {
   const v = $('#view');
-  const tabs = data ? [['list', 'Lead list'], ...(isHead() ? [['review', 'Review pile']] : []), ...(TEAM.includes(role()) ? [] : [['report', 'Channel report'], ['metrics', 'Success metrics']])] : [];
-  if (!tabs.some(([k]) => k === ui.tab)) ui.tab = 'list';
-  $('#tabs').innerHTML = tabs.map(([k, t]) => `<button class="${ui.tab === k && !ui.lead ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('') + (data ? `<button data-do="reset">Reset demo changes</button><button data-do="newfiles">Upload different files</button><span class="muted">Today in this prototype: 5 Dec 2026</span>` : '');
+  const tabs = data && (ui.who || readOnly()) ? [...(readOnly() ? [] : [['home', 'My day']]), ['list', 'Lead list'], ...(isHead() ? [['review', 'Review pile']] : []), ...(TEAM.includes(role()) ? [] : [['report', 'Channel report'], ['metrics', 'Success metrics']])] : [];
+  // Before the leads arrive there are no tabs, so the chosen one is left alone.
+  if (tabs.length && !tabs.some(([k]) => k === ui.tab)) ui.tab = 'list';
+  $('#tabs').innerHTML = tabs.map(([k, t]) => `<button class="${ui.tab === k && !ui.lead ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('') + (data && tabs.length ? `<button data-do="reset">Reset demo changes</button>${isHead() ? '<button data-do="newfiles">Import lead files</button>' : ''}<span class="muted">Today in this prototype: 5 Dec 2026</span>` : '');
+  if (ui.loading && !data) { v.innerHTML = '<div class="card"><h2>Loading today\'s leads…</h2></div>'; return; }
   if (!data) {
-    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p><strong>What to do</strong></p><ol><li>Download the files below (skip this if you already have them).</li><li>Click <strong>Choose files</strong> and select one channel file or several. Add the booking register to match bookings.</li><li>Click <strong>Next: CRM AI filter</strong>.</li></ol><ul><li>Meta ads leads: <a href="sample-data/meta_lead_ads_export.csv" download>meta_lead_ads_export.csv</a></li><li>Google ads leads: <a href="sample-data/google_ads_lead_form_export.csv" download>google_ads_lead_form_export.csv</a></li><li>Website and portal enquiries: <a href="sample-data/website_and_portal_inquiries.xlsx" download>website_and_portal_inquiries.xlsx</a></li><li>Hoarding call log: <a href="sample-data/call_log_virtual_numbers.csv" download>call_log_virtual_numbers.csv</a></li><li>Instagram messages: <a href="sample-data/instagram_dms.json" download>instagram_dms.json</a></li><li>Booking register (optional): <a href="sample-data/booking_register.xlsx" download>booking_register.xlsx</a></li></ul><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><div id="picked"></div><p class="muted">Keep the file names as they are. Files are read and kept in this browser only, until you click Upload different files. This prototype has no connection to any live Sampada system.</p></div>
+    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p class="muted">For the sales head. This stands in for the automatic feeds from each channel.</p><p><strong>What to do</strong></p><ol><li>Download the files below (skip this if you already have them).</li><li>Click <strong>Choose files</strong> and select one channel file or several. Add the booking register to match bookings.</li><li>Click <strong>Next: CRM AI filter</strong>.</li></ol><ul><li>Meta ads leads: <a href="sample-data/meta_lead_ads_export.csv" download>meta_lead_ads_export.csv</a></li><li>Google ads leads: <a href="sample-data/google_ads_lead_form_export.csv" download>google_ads_lead_form_export.csv</a></li><li>Website and portal enquiries: <a href="sample-data/website_and_portal_inquiries.xlsx" download>website_and_portal_inquiries.xlsx</a></li><li>Hoarding call log: <a href="sample-data/call_log_virtual_numbers.csv" download>call_log_virtual_numbers.csv</a></li><li>Instagram messages: <a href="sample-data/instagram_dms.json" download>instagram_dms.json</a></li><li>Booking register (optional): <a href="sample-data/booking_register.xlsx" download>booking_register.xlsx</a></li></ul><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><div id="picked"></div><p class="muted">Keep the file names as they are. Files are read and kept in this browser only, until you click Upload different files. This prototype has no connection to any live Sampada system.</p></div>
 <div class="card"><h2>Or try the demo</h2><p>Loads the fictional course dataset in one click. No passcode needed.</p><button class="primary" data-do="demo">Load demo</button></div>`;
     $('#files').onchange = (e) => { for (const f of e.target.files) chosen.set(f.name.toLowerCase(), f); e.target.value = ''; showChosen(); };
     showChosen();
     return;
   }
   const s = deskState(data.leads, data.unsure, actions);
-  v.innerHTML = ui.lead ? screens.detail(s) : screens[ui.tab](s);
+  v.innerHTML = !ui.who && !readOnly() ? whoScreen() : ui.lead ? screens.detail(s) : screens[ui.tab](s);
 }
 
 // One click demo: the course files that ship with the app, plus saved AI answers if there are any.
@@ -398,12 +437,14 @@ async function keep(files, demo) {
 const forget = () => store('readwrite', (o) => o.delete('last'));
 async function restore() {
   const last = await store('readonly', (o) => o.get('last'));
-  if (!last || data) return;
-  if (last.demo) await loadDemo();
+  if (data) return;
+  ui.loading = true; render();
+  if (!last || last.demo) await loadDemo();
   else await load(last.files.map((f) => (f.bytes ? new File([f.bytes], f.name) : f)));
+  ui.loading = false; render();
 }
 async function loadDemo() {
-  toast('Loading the demo…');
+  if (!ui.loading) toast('Loading the demo…');
   try {
     const files = await Promise.all([...Object.values(FILES), 'booking_register.xlsx'].map(async (name) => {
       const res = await fetch(`sample-data/${name}`);
@@ -448,7 +489,7 @@ async function load(files, shipped = {}, demo = false) {
     render();
     // Saved after the leads are on screen, so a browser that cannot save never blocks them.
     keep(files, demo);
-    toast(`Imported ${data.records.length} records as ${data.leads.length} people`);
+    if (!ui.loading) toast(`Imported ${data.records.length} records as ${data.leads.length} people`);
   } catch (e) { console.error(e); toast('Could not read the files. Check that they are the original exports.'); }
 }
 
@@ -463,9 +504,17 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { ui[k] = e.target.value; ui.page = {}; render(); } });
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-tab],[data-open],[data-do],[data-outcome],[data-why],[data-restore],[data-junk],[data-remove],[data-merge],[data-reject],[data-book],[data-quick],[data-page]');
+  const t = e.target.closest('[data-tab],[data-open],[data-do],[data-outcome],[data-why],[data-restore],[data-junk],[data-remove],[data-merge],[data-reject],[data-book],[data-quick],[data-page],[data-who],[data-tile]');
   if (!t) return;
   const d = t.dataset, id = ui.lead;
+  if (d.who) return pickWho(d.who);
+  if (d.tile) {
+    ui.f = d.tile === 'Hot' || d.tile === 'Warm' ? { priority: d.tile, outcome: 'No outcome yet' } : { special: d.tile };
+    ui.tab = 'list'; ui.page = {}; return render();
+  }
+  if (d.do === 'switch') { ui.who = ''; ui.lead = null; $('#role').value = 'Sales head'; try { localStorage.removeItem('sld-who'); } catch {} return render(); }
+  if (d.do === 'skip') { ui.skipped.push(d.id); return render(); }
+  if (d.do === 'unskip') { ui.skipped = []; return render(); }
   if (d.page) { ui.page[d.page] = +d.to; const at = t.closest('nav').previousElementSibling; const y = at.getBoundingClientRect().top + scrollY - 8; render(); return scrollTo(0, Math.min(y, scrollY)); }
   if (d.quick) { ui.f = { ...QUICK[d.quick][1] }; ui.page = {}; return render(); }
   if (d.restore) return act({ type: 'override', id: d.restore, group: 'Genuine', priority: 'Warm', why: 'Restored from review pile' });
@@ -501,7 +550,7 @@ document.addEventListener('click', (e) => {
   if (d.do === 'stop') ai.running = false;
   if (d.do === 'back') ui.lead = null;
   if (d.do === 'newfiles') { data = null; bookings = []; chosen.clear(); ui.lead = null; ui.tab = 'list'; ui.f = {}; ui.page = {}; forget(); }
-  if (d.do === 'reset') { actions = []; try { localStorage.removeItem('sld-actions'); } catch {} }
+  if (d.do === 'reset') { ui.skipped = []; actions = []; try { localStorage.removeItem('sld-actions'); } catch {} }
   if (d.do === 'copy') return navigator.clipboard.writeText($('#reply').textContent).then(() => toast('Copied. Nothing was sent.'));
   if (d.do === 'copyrow') {
     const lead = deskState(data.leads, data.unsure, actions).leads.find((l) => l.id === d.id);
