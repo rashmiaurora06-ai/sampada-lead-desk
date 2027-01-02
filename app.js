@@ -207,7 +207,7 @@ function aiPanel() {
     : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button data-do="peek" aria-pressed="false">Show</button><button class="primary" data-do="score5">Read 5 leads</button>` : '';
   const setup = ai.running ? '' : (left ? `<button data-do="scoreall">Read all ${left}</button>` : '')
     + (data.leads.some((l) => l.result?.decidedBy === 'model') ? '<button data-do="export">Save AI results for demo</button>' : '');
-  const admin = setup ? fold('admin', 'Admin', `<div class="row">${setup}</div>`, 'inline') : '';
+  const admin = setup ? `<button data-do="admin" aria-expanded="${!!ui.open.admin}" aria-controls="adminbox">Admin ${ui.open.admin ? '▴' : '▾'}</button><div class="row" id="adminbox" ${ui.open.admin ? '' : 'hidden'}>${setup}</div>` : '';
   return `<div class="card"><div class="row"><strong>AI sorting</strong>${controls}${admin}</div><div class="muted">${status}</div>${ai.error ? `<div role="alert">${esc(ai.error)}</div>` : ''}</div>`;
 }
 async function scoreLeads(limit) {
@@ -451,6 +451,13 @@ document.addEventListener('click', (e) => {
     delete ui.drafts[d.id];
     act({ type: 'outcome', id: d.id, outcome: x.o, date: x.o === 'Call back' ? x.date : '', note: (x.note || '').trim() });
     return toast('Outcome saved');
+  }
+  if (d.do === 'admin') {
+    ui.open.admin = !ui.open.admin;
+    $('#adminbox').hidden = !ui.open.admin;
+    t.setAttribute('aria-expanded', ui.open.admin);
+    t.textContent = `Admin ${ui.open.admin ? '▴' : '▾'}`;
+    return;
   }
   if (d.do === 'peek') { const p = $('#pass'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; t.textContent = show ? 'Hide' : 'Show'; t.setAttribute('aria-pressed', show); return; }
   if (d.do === 'next') return hasChannel() ? load([...chosen.values()]) : alert(NEEDS_CHANNEL);
