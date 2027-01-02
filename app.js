@@ -89,7 +89,7 @@ function showChosen() {
   $('#picked').innerHTML = `${note}<button class="primary" data-do="next">${NEXT_LABEL}</button>`;
 }
 // What to do once the leads are on screen.
-const nextSteps = () => fold('help', 'What to do next', `<ol><li>Click a name to see the brief and history. Tap a number to call, or copy the reply if there is no number. Then save the outcome.</li>${readOnly() ? '' : '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>.</li>'}${isHead() ? '<li><strong>Read all</strong> is under <strong>Admin</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol>`);
+const nextSteps = () => fold('help', 'What to do next', `<ol><li>Click a name to see the brief and history. Tap a number to call, or copy the reply if there is no number. Then save the outcome.</li>${readOnly() ? '' : '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong> or <strong>Read 20 leads</strong>.</li>'}${isHead() ? '<li><strong>Read all</strong> is under <strong>Admin</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol>`);
 
 // A dialling link, only for real looking numbers and never in the read only Owner view.
 const callLink = (p) => (p.status === 'ok' && !readOnly() ? `<a href="tel:${/^[6-9]\d{9}$/.test(p.digits) ? '+91' : '+'}${p.digits}" title="Tap to call">${esc(phone(p))}</a>` : esc(phone(p)));
@@ -222,7 +222,7 @@ function aiPanel() {
   const left = waiting().length;
   const status = `${inScope().filter((l) => l.result?.decidedBy === 'model').length} ${TEAM.includes(role()) ? 'of your leads ' : ''}read by AI, ${left} waiting. Cost this session: $${ai.cost.toFixed(2)}`;
   const controls = ai.running ? `<span>Reading ${ai.done} of ${ai.total}…</span><button data-do="stop">Stop</button>`
-    : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button data-do="peek" aria-pressed="false">Show</button><button class="primary" data-do="score5">Read 5 leads</button>` : '';
+    : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button data-do="peek" aria-pressed="false">Show</button><button class="primary" data-do="score5">Read 5 leads</button><button data-do="score20">Read 20 leads</button>` : '';
   const setup = ai.running || !isHead() ? '' : (left ? `<button data-do="scoreall">Read all ${left}</button>` : '')
     + (data.leads.some((l) => l.result?.decidedBy === 'model') ? '<button data-do="export">Save AI results for demo</button>' : '');
   const admin = setup ? `<button data-do="admin" aria-expanded="${!!ui.open.admin}" aria-controls="adminbox">Admin ${ui.open.admin ? '▴' : '▾'}</button><div class="row" id="adminbox" ${ui.open.admin ? '' : 'hidden'}>${setup}</div>` : '';
@@ -552,6 +552,7 @@ document.addEventListener('click', (e) => {
   if (d.do === 'next') return hasChannel() ? load([...chosen.values()]) : alert(NEEDS_CHANNEL);
   if (d.do === 'export') return exportScores();
   if (d.do === 'score5') return scoreLeads(5);
+  if (d.do === 'score20') return scoreLeads(20);
   if (d.do === 'scoreall') return confirm(`Read all ${waiting().length} leads? This uses your API credits and takes a while. Keep this tab open.`) && scoreLeads(Infinity);
   if (d.do === 'stop') ai.running = false;
   if (d.do === 'back') ui.lead = null;
