@@ -23,7 +23,7 @@ const phone = (p) => (p.digits ? `${role() === 'Owner' ? `••••${p.digits
 const when = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '');
 
 let data = null, bookings = [], actions = JSON.parse(safeGet('sld-actions') || '[]');
-let ui = { tab: 'home', who: safeGet('sld-who') || '', skipped: [], loading: false, lead: null, page: {}, f: {}, open: {}, dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
+let ui = { tab: 'home', who: safeGet('sld-who') || '', skipped: [], view: '', loading: false, lead: null, page: {}, f: {}, open: {}, dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
 function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function act(a) {
   actions.push({ ...a, at: `${TODAY}T${new Date().toTimeString().slice(0, 5)}`, by: role() });
@@ -41,12 +41,12 @@ if (ui.who && [...TEAM, 'Sales head'].includes(ui.who)) $('#role').value = ui.wh
 else ui.who = '';
 // Picking a name is not a sign in. It only chooses whose work to show.
 function pickWho(name) {
-  ui.who = name; $('#role').value = name; ui.f = {}; ui.page = {}; ui.skipped = []; ui.lead = null; ui.tab = 'home';
+  ui.who = name; $('#role').value = name; ui.f = {}; ui.page = {}; ui.skipped = []; ui.view = ''; ui.lead = null; ui.tab = 'home';
   try { localStorage.setItem('sld-who', name); } catch {}
   render();
 }
 $('#role').onchange = () => {
-  ui.f = {}; ui.lead = null; ui.tab = 'home'; ui.page = {}; ui.skipped = [];
+  ui.f = {}; ui.lead = null; ui.tab = 'home'; ui.page = {}; ui.skipped = []; ui.view = '';
   if (role() !== 'Owner') { ui.who = role(); try { localStorage.setItem('sld-who', ui.who); } catch {} }
   render();
 };
@@ -64,13 +64,15 @@ const card = (l, extra = '') => `<div class="card lead" data-open="${l.id}"><div
 <div>${esc(reason(l))}</div><div class="muted">${esc(l.project || 'Project not known')} · ${esc(mask(l.budgetText) || (l.budget ? `${l.budget.max ?? l.budget.min + '+'} lakh` : 'Budget not known'))} · ${esc(l.channels.join(', '))} · ${esc(phone(l.phone))}${l.owner ? ` · ${l.owner}, due ${when(l.due)}` : ''}${l.followUp ? ` · follow up ${l.followUp}` : ''}</div>${extra}</div>`;
 // Fifteen rows to a page. Each table keeps its own page.
 const PER_PAGE = 15;
-const pageOf = (key, n) => Math.min(ui.page[key] || 0, Math.max(0, Math.ceil(n / PER_PAGE) - 1));
-const slice = (key, list) => { const p = pageOf(key, list.length); return list.slice(p * PER_PAGE, (p + 1) * PER_PAGE); };
+const perPage = (key) => (key === 'tile' ? 10 : PER_PAGE); // the My day lists are shorter
+const pageOf = (key, n) => Math.min(ui.page[key] || 0, Math.max(0, Math.ceil(n / perPage(key)) - 1));
+const slice = (key, list) => { const p = pageOf(key, list.length); return list.slice(p * perPage(key), (p + 1) * perPage(key)); };
 function pager(key, n) {
-  if (n <= PER_PAGE) return '';
-  const p = pageOf(key, n), last = Math.ceil(n / PER_PAGE) - 1;
+  const per = perPage(key);
+  if (n <= per) return '';
+  const p = pageOf(key, n), last = Math.ceil(n / per) - 1;
   const go = (to, label, off) => `<button data-page="${key}" data-to="${to}" ${off ? 'disabled' : ''}>${label}</button>`;
-  return `<nav class="pager" aria-label="Pages">${go(0, 'First', p === 0)}${go(p - 1, 'Previous', p === 0)}<span>Rows ${p * PER_PAGE + 1} to ${Math.min(n, (p + 1) * PER_PAGE)} of ${n} · Page ${p + 1} of ${last + 1}</span>${go(p + 1, 'Next', p === last)}${go(last, 'Last', p === last)}</nav>`;
+  return `<nav class="pager" aria-label="Pages">${go(0, 'First', p === 0)}${go(p - 1, 'Previous', p === 0)}<span>Rows ${p * per + 1} to ${Math.min(n, (p + 1) * per)} of ${n} · Page ${p + 1} of ${last + 1}</span>${go(p + 1, 'Next', p === last)}${go(last, 'Last', p === last)}</nav>`;
 }
 const options = (list, value, all) => `<option value="">${all}</option>` + list.map((o) => `<option ${o === value ? 'selected' : ''}>${esc(o)}</option>`).join('');
 
@@ -270,13 +272,21 @@ const screens = {
     const { mine } = filtered({ ...s });
     const team = TEAM.includes(role());
     const open = (priority) => mine.filter((l) => l.result?.priority === priority && !l.outcomes?.length).length;
-    const tile = (n, title, hint, css, to) => `<button class="tile ${css}" data-tile="${to}"><strong>${n}</strong><span>${title}</span><small>${hint}</small></button>`;
+    const tile = (n, title, hint, css, to) => `<button class="tile ${css}" data-tile="${to}" aria-pressed="${ui.view === to}"><strong>${n}</strong><span>${title}</span><small>${hint}</small></button>`;
     const hour = new Date().getHours();
     const hello = `Good ${hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'}, ${team ? role() : 'Sales head'}`;
     const tiles = tile(open('Hot'), 'Hot', 'Call now', 'Hot', 'Hot') + tile(open('Warm'), 'Warm', 'Call today', 'Warm', 'Warm')
       + tile(mine.filter((l) => special(l, 'Needs message')).length, 'Need a message', 'No phone number', 'msg', 'Needs message')
       + (team ? '' : tile(mine.filter((l) => l.result?.needs_review === 'yes').length, 'Needs review', 'Your decision', 'review', 'Needs review'));
     const head = `<div class="row"><h2>${hello}</h2><button data-do="switch">Switch person</button></div><div class="tiles3">${tiles}</div>`;
+    if (ui.view) {
+      const want = { Hot: (l) => l.result?.priority === 'Hot' && !l.outcomes?.length, Warm: (l) => l.result?.priority === 'Warm' && !l.outcomes?.length,
+        'Needs message': (l) => special(l, 'Needs message'), 'Needs review': (l) => l.result?.needs_review === 'yes' }[ui.view];
+      const list = mine.filter(want);
+      const title = ui.view === 'Needs message' ? 'Need a message' : ui.view;
+      return `${head}<div class="row"><h3>${title}: ${list.length} ${list.length === 1 ? 'lead' : 'leads'}</h3><button data-do="closeview">Close list</button></div>`
+        + (list.length ? table(slice('tile', list)) + pager('tile', list.length) : '<p class="muted">Nothing here.</p>');
+    }
     if (!team) {
       return `${head}<div class="card"><h3>Run the team</h3><div class="row"><button class="primary" data-tab="list">All leads</button><button data-tab="review">Review pile</button><button data-tab="metrics">Success metrics</button><button data-do="newfiles">Import lead files</button></div></div>`;
     }
@@ -514,11 +524,10 @@ document.addEventListener('click', (e) => {
   if (!t) return;
   const d = t.dataset, id = ui.lead;
   if (d.who) return pickWho(d.who);
-  if (d.tile) {
-    ui.f = d.tile === 'Hot' || d.tile === 'Warm' ? { priority: d.tile, outcome: 'No outcome yet' } : { special: d.tile };
-    ui.tab = 'list'; ui.page = {}; return render();
-  }
-  if (d.do === 'switch') { ui.who = ''; ui.lead = null; $('#role').value = 'Sales head'; try { localStorage.removeItem('sld-who'); } catch {} return render(); }
+  // A tile opens its list under the tiles. Tapping it again closes it.
+  if (d.tile) { ui.view = ui.view === d.tile ? '' : d.tile; ui.page.tile = 0; return render(); }
+  if (d.do === 'closeview') { ui.view = ''; return render(); }
+  if (d.do === 'switch') { ui.who = ''; ui.view = ''; ui.lead = null; $('#role').value = 'Sales head'; try { localStorage.removeItem('sld-who'); } catch {} return render(); }
   if (d.do === 'skip') { ui.skipped.push(d.id); return render(); }
   if (d.do === 'unskip') { ui.skipped = []; return render(); }
   if (d.page) { ui.page[d.page] = +d.to; const at = t.closest('nav').previousElementSibling; const y = at.getBoundingClientRect().top + scrollY - 8; render(); return scrollTo(0, Math.min(y, scrollY)); }
