@@ -275,20 +275,22 @@ const screens = {
     const tile = (n, title, hint, css, to) => `<button class="tile ${css}" data-tile="${to}" aria-pressed="${ui.view === to}"><strong>${n}</strong><span>${title}</span><small>${hint}</small></button>`;
     const hour = new Date().getHours();
     const hello = `Good ${hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'}, ${team ? role() : 'Sales head'}`;
-    const tiles = tile(open('Hot'), 'Hot', 'Call now', 'Hot', 'Hot') + tile(open('Warm'), 'Warm', 'Call today', 'Warm', 'Warm')
+    const tiles = tile(mine.length, team ? 'My total leads' : 'Total leads', 'Junk not included', 'total', 'All')
+      + tile(open('Hot'), 'Hot', 'Call now', 'Hot', 'Hot') + tile(open('Warm'), 'Warm', 'Call today', 'Warm', 'Warm')
       + tile(mine.filter((l) => special(l, 'Needs message')).length, 'Need a message', 'No phone number', 'msg', 'Needs message')
       + (team ? '' : tile(mine.filter((l) => l.result?.needs_review === 'yes').length, 'Needs review', 'Your decision', 'review', 'Needs review'));
     const head = `<div class="row"><h2>${hello}</h2><button data-do="switch">Switch person</button></div><div class="tiles3">${tiles}</div>`;
     if (ui.view) {
-      const want = { Hot: (l) => l.result?.priority === 'Hot' && !l.outcomes?.length, Warm: (l) => l.result?.priority === 'Warm' && !l.outcomes?.length,
+      const want = { All: () => true, Hot: (l) => l.result?.priority === 'Hot' && !l.outcomes?.length, Warm: (l) => l.result?.priority === 'Warm' && !l.outcomes?.length,
         'Needs message': (l) => special(l, 'Needs message'), 'Needs review': (l) => l.result?.needs_review === 'yes' }[ui.view];
       const list = mine.filter(want);
-      const title = ui.view === 'Needs message' ? 'Need a message' : ui.view;
+      const title = ui.view === 'All' ? (team ? 'My total leads' : 'Total leads') : ui.view === 'Needs message' ? 'Need a message' : ui.view;
       return `${head}<div class="row"><h3>${title}: ${list.length} ${list.length === 1 ? 'lead' : 'leads'}</h3><button data-do="closeview">Close list</button></div>`
         + (list.length ? table(slice('tile', list)) + pager('tile', list.length) : '<p class="muted">Nothing here.</p>');
     }
     if (!team) {
-      return `${head}<div class="card"><h3>Run the team</h3><div class="row"><button class="primary" data-tab="list">All leads</button><button data-tab="review">Review pile</button><button data-tab="metrics">Success metrics</button><button data-do="newfiles">Import lead files</button></div></div>`;
+      const perAgent = TEAM.map((t) => `<button class="quick" data-agent="${t}">${t}: <strong>${mine.filter((l) => l.owner === t).length}</strong></button>`).join('');
+      return `${head}<div class="card"><h3>Leads per sales agent</h3><div class="row">${perAgent}</div></div><div class="card"><h3>Run the team</h3><div class="row"><button class="primary" data-tab="list">All leads</button><button data-tab="review">Review pile</button><button data-tab="metrics">Success metrics</button><button data-do="newfiles">Import lead files</button></div></div>`;
     }
     const queue = mine.filter((l) => !l.outcomes?.length && !ui.skipped.includes(l.id));
     const l = queue[0];
@@ -520,10 +522,11 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { ui[k] = e.target.value; ui.page = {}; render(); } });
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-tab],[data-open],[data-do],[data-outcome],[data-why],[data-restore],[data-junk],[data-remove],[data-merge],[data-reject],[data-book],[data-quick],[data-page],[data-who],[data-tile]');
+  const t = e.target.closest('[data-tab],[data-open],[data-do],[data-outcome],[data-why],[data-restore],[data-junk],[data-remove],[data-merge],[data-reject],[data-book],[data-quick],[data-page],[data-who],[data-tile],[data-agent]');
   if (!t) return;
   const d = t.dataset, id = ui.lead;
   if (d.who) return pickWho(d.who);
+  if (d.agent) { ui.f = { owner: d.agent }; ui.open.filters = true; ui.tab = 'list'; ui.page = {}; return render(); }
   // A tile opens its list under the tiles. Tapping it again closes it.
   if (d.tile) { ui.view = ui.view === d.tile ? '' : d.tile; ui.page.tile = 0; return render(); }
   if (d.do === 'closeview') { ui.view = ''; return render(); }

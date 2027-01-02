@@ -110,3 +110,4 @@ button.tile.msg{background:#d6e8fa;color:#123a63;border-color:#a8c8ea}
 
 /* Demo tool, kept out of the way of the daily tabs. */
 #tabs button.reset{margin-left:auto;border:0;background:none;color:#6b7280;font-size:13px;text-decoration:underline}
+button.tile.total{background:#fff;color:#14524a;border-color:#9fc3bb}
