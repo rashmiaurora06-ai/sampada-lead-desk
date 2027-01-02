@@ -539,7 +539,7 @@ document.addEventListener('click', (e) => {
   if (d.reject) { const [a, b] = d.reject.split('|'); return act({ type: 'rejectMerge', id: a, other: b }); }
   if (d.book) { const [booking, lead] = d.book.split('|'); return act({ type: 'booking', booking, id: lead }); }
   if (d.open) { ui.lead = d.open; scrollTo(0, 0); }
-  if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.page = {}; }
+  if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.page = {}; if (d.tab === 'home') ui.view = ''; }
   if (d.do === 'demo') return loadDemo();
   if (d.do === 'clearf') { ui.f = {}; ui.page = {}; return render(); }
   if (d.do === 'saveout') {
