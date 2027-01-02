@@ -89,7 +89,7 @@ function showChosen() {
   $('#picked').innerHTML = `${note}<button class="primary" data-do="next">${NEXT_LABEL}</button>`;
 }
 // What to do once the leads are on screen.
-const nextSteps = () => fold('help', 'What to do next', `<ol><li>Click a name to see the brief and history. Tap a number to call, or copy the reply if there is no number. Then save the outcome.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>. <strong>Read all</strong> is under <strong>Admin</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol>`);
+const nextSteps = () => fold('help', 'What to do next', `<ol><li>Click a name to see the brief and history. Tap a number to call, or copy the reply if there is no number. Then save the outcome.</li>${readOnly() ? '' : '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>.</li>'}${isHead() ? '<li><strong>Read all</strong> is under <strong>Admin</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol>`);
 
 // A dialling link, only for real looking numbers and never in the read only Owner view.
 const callLink = (p) => (p.status === 'ok' && !readOnly() ? `<a href="tel:${/^[6-9]\d{9}$/.test(p.digits) ? '+91' : '+'}${p.digits}" title="Tap to call">${esc(phone(p))}</a>` : esc(phone(p)));
@@ -209,15 +209,21 @@ function applyFilters() {
 
 // AI sorting: five leads per request, two requests at a time.
 let ai = { running: false, done: 0, total: 0, cost: 0, error: '', pass: '' };
-const waiting = () => data.leads.filter((l) => !l.result);
+// A salesperson reads only their own leads. The sales head reads any lead.
+function inScope() {
+  if (!TEAM.includes(role())) return data.leads;
+  const ids = new Set(deskState(data.leads, data.unsure, actions).leads.filter((l) => l.owner === role()).map((l) => l.id));
+  return data.leads.filter((l) => ids.has(l.id));
+}
+const waiting = () => inScope().filter((l) => !l.result);
 // Sections that stay folded until clicked, and keep their state when the screen redraws.
 const fold = (key, title, body, css = 'card') => `<details class="${css}" data-fold="${key}" ${ui.open[key] ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
 function aiPanel() {
   const left = waiting().length;
-  const status = `${data.leads.filter((l) => l.result?.decidedBy === 'model').length} read by AI, ${left} waiting. Cost this session: $${ai.cost.toFixed(2)}`;
+  const status = `${inScope().filter((l) => l.result?.decidedBy === 'model').length} ${TEAM.includes(role()) ? 'of your leads ' : ''}read by AI, ${left} waiting. Cost this session: $${ai.cost.toFixed(2)}`;
   const controls = ai.running ? `<span>Reading ${ai.done} of ${ai.total}…</span><button data-do="stop">Stop</button>`
     : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button data-do="peek" aria-pressed="false">Show</button><button class="primary" data-do="score5">Read 5 leads</button>` : '';
-  const setup = ai.running ? '' : (left ? `<button data-do="scoreall">Read all ${left}</button>` : '')
+  const setup = ai.running || !isHead() ? '' : (left ? `<button data-do="scoreall">Read all ${left}</button>` : '')
     + (data.leads.some((l) => l.result?.decidedBy === 'model') ? '<button data-do="export">Save AI results for demo</button>' : '');
   const admin = setup ? `<button data-do="admin" aria-expanded="${!!ui.open.admin}" aria-controls="adminbox">Admin ${ui.open.admin ? '▴' : '▾'}</button><div class="row" id="adminbox" ${ui.open.admin ? '' : 'hidden'}>${setup}</div>` : '';
   return `<div class="card"><div class="row"><strong>AI sorting</strong>${controls}${admin}</div><div class="muted">${status}</div>${ai.error ? `<div role="alert">${esc(ai.error)}</div>` : ''}</div>`;
@@ -290,7 +296,7 @@ const screens = {
     const pick = (key, label, list) => `<label>${label}<select data-filter="${key}">${options(list, ui.f[key], 'All')}</select></label>`;
     const type = (key, label, hint) => `<label>${label}<input type="search" data-filter="${key}" value="${esc(ui.f[key])}" placeholder="${hint}"></label>`;
     const on = Object.values(ui.f).filter(Boolean).length;
-    return nextSteps() + (isHead() ? aiPanel() : '') + `<div class="row" id="quick">${quickBar(mine)}</div>` + fold('filters', `Filters${on ? ` (${on} on)` : ''}`, `<div class="filters">
+    return nextSteps() + (readOnly() ? '' : aiPanel()) + `<div class="row" id="quick">${quickBar(mine)}</div>` + fold('filters', `Filters${on ? ` (${on} on)` : ''}`, `<div class="filters">
 ${pick('priority', 'Priority', ['Hot', 'Warm', 'Cold', 'Not now', 'Unscored'])}
 ${type('name', 'Name', 'Name or lead ID')}
 ${type('contact', 'Contact', 'Number, handle or email')}
