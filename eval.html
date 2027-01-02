@@ -22,7 +22,7 @@
 import { prepare, metrics } from './lib/evaluate.js';
 const $ = (s) => document.querySelector(s);
 const results = {};
-let cost = 0, calls = 0;
+let cost = 0, calls = 0, cached = 0;
 const load = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(`Could not load ${f}`); return r.json(); });
 const pct = (r) => (r.of ? `${r.pct.toFixed(1)}% (${r.hit} of ${r.of})` : 'none');
 const tag = (r) => (r.pass === null ? '' : `<span class="tag ${r.pass ? 'pass' : 'junk'}">${r.pass ? 'Met' : 'Not met'}</span>`);
@@ -37,9 +37,9 @@ function show(testset, labels) {
     now.main.map((r, i) => [r.name, pct(r), r.target, tag(r), pct(before.main[i]), r.ids.join(', ')]))
     + table(['Channel', 'Genuine recall', 'Junk precision'], now.channels.map((c) => [c.name, pct(c.recall), pct(c.precision)]))
     + table(['Message language', 'Correct group'], now.languages.map((l) => [l.name, pct(l)]))
-    + `<div class="card"><p>AI cost: $${cost.toFixed(4)} for ${calls} records read by the AI. At 2,400 a month that is about $${(perLead * 2400).toFixed(2)} (PRD limit $15).</p>
+    + `<div class="card"><p>AI cost: $${cost.toFixed(4)} for ${calls} records read by the AI. At 2,400 a month that is about $${(perLead * 2400).toFixed(2)} (PRD limit $15). Instructions read from cache: ${cached.toLocaleString()} tokens.</p>
 <p class="muted">Labels: one person, acting as sales head. An AI (Claude) reviewed them, and ${changed('leads')} lead and ${changed('messages')} message answers changed on its advice. The column "before review" scores against the first answers. The 25 joins all share a phone number, so they do not test missed duplicates or family members sharing a phone.</p></div>`;
-  return { runOn: new Date().toISOString(), cost, calls, main: now.main, beforeReview: before.main, channels: now.channels, languages: now.languages, results };
+  return { runOn: new Date().toISOString(), cost, calls, cached, main: now.main, beforeReview: before.main, channels: now.channels, languages: now.languages, results };
 }
 
 $('#run').onclick = async () => {
@@ -58,7 +58,7 @@ $('#run').onclick = async () => {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || `The AI service is not reachable (${res.status}). Press Run again to continue.`);
       body.results.forEach((r, k) => {
-        if (r.result) { results[batch[k].id] = r.result; cost += r.cost || 0; calls++; } else failed = r.error;
+        if (r.result) { results[batch[k].id] = r.result; cost += r.cost || 0; cached += r.cached || 0; calls++; } else failed = r.error;
       });
     }
     const left = items.filter((i) => !results[i.id]).length;
