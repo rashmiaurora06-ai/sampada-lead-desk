@@ -357,9 +357,9 @@ function render() {
   const v = $('#view');
   const tabs = data ? [['list', 'Lead list'], ...(isHead() ? [['review', 'Review pile']] : []), ...(TEAM.includes(role()) ? [] : [['report', 'Channel report'], ['metrics', 'Success metrics']])] : [];
   if (!tabs.some(([k]) => k === ui.tab)) ui.tab = 'list';
-  $('#tabs').innerHTML = tabs.map(([k, t]) => `<button class="${ui.tab === k && !ui.lead ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('') + (data ? `<button data-do="reset">Reset demo changes</button><span class="muted">Today in this prototype: 5 Dec 2026</span>` : '');
+  $('#tabs').innerHTML = tabs.map(([k, t]) => `<button class="${ui.tab === k && !ui.lead ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('') + (data ? `<button data-do="reset">Reset demo changes</button><button data-do="newfiles">Upload different files</button><span class="muted">Today in this prototype: 5 Dec 2026</span>` : '');
   if (!data) {
-    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p><strong>What to do</strong></p><ol><li>Download the files below (skip this if you already have them).</li><li>Click <strong>Choose files</strong> and select one channel file or several. Add the booking register to match bookings.</li><li>Click <strong>Next: CRM AI filter</strong>.</li></ol><ul><li>Meta ads leads: <a href="sample-data/meta_lead_ads_export.csv" download>meta_lead_ads_export.csv</a></li><li>Google ads leads: <a href="sample-data/google_ads_lead_form_export.csv" download>google_ads_lead_form_export.csv</a></li><li>Website and portal enquiries: <a href="sample-data/website_and_portal_inquiries.xlsx" download>website_and_portal_inquiries.xlsx</a></li><li>Hoarding call log: <a href="sample-data/call_log_virtual_numbers.csv" download>call_log_virtual_numbers.csv</a></li><li>Instagram messages: <a href="sample-data/instagram_dms.json" download>instagram_dms.json</a></li><li>Booking register (optional): <a href="sample-data/booking_register.xlsx" download>booking_register.xlsx</a></li></ul><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><div id="picked"></div><p class="muted">Keep the file names as they are. Files are read in your browser. This prototype has no connection to any live Sampada system.</p></div>
+    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p><strong>What to do</strong></p><ol><li>Download the files below (skip this if you already have them).</li><li>Click <strong>Choose files</strong> and select one channel file or several. Add the booking register to match bookings.</li><li>Click <strong>Next: CRM AI filter</strong>.</li></ol><ul><li>Meta ads leads: <a href="sample-data/meta_lead_ads_export.csv" download>meta_lead_ads_export.csv</a></li><li>Google ads leads: <a href="sample-data/google_ads_lead_form_export.csv" download>google_ads_lead_form_export.csv</a></li><li>Website and portal enquiries: <a href="sample-data/website_and_portal_inquiries.xlsx" download>website_and_portal_inquiries.xlsx</a></li><li>Hoarding call log: <a href="sample-data/call_log_virtual_numbers.csv" download>call_log_virtual_numbers.csv</a></li><li>Instagram messages: <a href="sample-data/instagram_dms.json" download>instagram_dms.json</a></li><li>Booking register (optional): <a href="sample-data/booking_register.xlsx" download>booking_register.xlsx</a></li></ul><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><div id="picked"></div><p class="muted">Keep the file names as they are. Files are read and kept in this browser only, until you click Upload different files. This prototype has no connection to any live Sampada system.</p></div>
 <div class="card"><h2>Or try the demo</h2><p>Loads the fictional course dataset in one click. No passcode needed.</p><button class="primary" data-do="demo">Load demo</button></div>`;
     $('#files').onchange = (e) => { for (const f of e.target.files) chosen.set(f.name.toLowerCase(), f); e.target.value = ''; showChosen(); };
     showChosen();
@@ -370,6 +370,30 @@ function render() {
 }
 
 // One click demo: the course files that ship with the app, plus saved AI answers if there are any.
+// The loaded files are remembered in this browser, so a refresh does not ask for them again.
+function store(mode, work) {
+  return new Promise((done) => {
+    try {
+      const open = indexedDB.open('sampada-lead-desk', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('kept');
+      open.onerror = () => done(null);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('kept', mode);
+        const req = work(tx.objectStore('kept'));
+        tx.oncomplete = () => { open.result.close(); done(req.result); };
+        tx.onerror = tx.onabort = () => { open.result.close(); done(null); };
+      };
+    } catch { done(null); }
+  });
+}
+const remember = (what) => store('readwrite', (o) => o.put(what, 'last'));
+const forget = () => store('readwrite', (o) => o.delete('last'));
+async function restore() {
+  const last = await store('readonly', (o) => o.get('last'));
+  if (!last || data) return;
+  if (last.demo) await loadDemo();
+  else await load(last.files);
+}
 async function loadDemo() {
   toast('Loading the demo…');
   try {
@@ -379,7 +403,7 @@ async function loadDemo() {
       return new File([await res.blob()], name);
     }));
     const res = await fetch('demo-scores.json');
-    await load(files, res.ok ? await res.json() : {});
+    await load(files, res.ok ? await res.json() : {}, true);
   } catch (e) { console.error(e); toast('The demo files could not be loaded'); }
 }
 function exportScores() {
@@ -391,7 +415,7 @@ function exportScores() {
   URL.revokeObjectURL(a.href);
 }
 
-async function load(files, shipped = {}) {
+async function load(files, shipped = {}, demo = false) {
   const find = (word) => files.find((f) => f.name.toLowerCase().includes(word));
   const picked = { meta: find('meta'), google: find('google'), web: find('website'), call: find('call_log'), instagram: find('instagram') };
   const used = Object.keys(picked).filter((k) => picked[k]);
@@ -413,6 +437,7 @@ async function load(files, shipped = {}) {
       if (hit) apply(lead, hit);
     }
     bookings = find('booking') ? parseBookings(window.XLSX, await find('booking').arrayBuffer()) : [];
+    await remember(demo ? { demo: true } : { files });
     render();
     toast(`Imported ${data.records.length} records as ${data.leads.length} people`);
   } catch (e) { console.error(e); toast('Could not read the files. Check that they are the original exports.'); }
@@ -466,6 +491,7 @@ document.addEventListener('click', (e) => {
   if (d.do === 'scoreall') return confirm(`Read all ${waiting().length} leads? This uses your API credits and takes a while. Keep this tab open.`) && scoreLeads(Infinity);
   if (d.do === 'stop') ai.running = false;
   if (d.do === 'back') ui.lead = null;
+  if (d.do === 'newfiles') { data = null; bookings = []; chosen.clear(); ui.lead = null; ui.tab = 'list'; ui.f = {}; ui.page = {}; forget(); }
   if (d.do === 'reset') { actions = []; try { localStorage.removeItem('sld-actions'); } catch {} }
   if (d.do === 'copy') return navigator.clipboard.writeText($('#reply').textContent).then(() => toast('Copied. Nothing was sent.'));
   if (d.do === 'copyrow') {
@@ -488,3 +514,4 @@ document.addEventListener('click', (e) => {
   render();
 });
 render();
+restore();
