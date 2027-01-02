@@ -265,6 +265,33 @@ ${isHead() ? `<div class="card row"><strong>Sales head only</strong><input id="o
         (l) => `<button data-remove="${l.id}">Complete removal</button>`) : '')
       + section('Unsure merges', s.unsure.length, s.unsure.length ? `<table class="leads"><thead><tr><th>First lead</th><th>Second lead</th><th>Why it needs review</th><th>Your decision</th></tr></thead><tbody>${s.unsure.slice(0, 20).map((u) => { const [x, y] = pair(u); return `<tr><td data-label="First lead">${person(x)}</td><td data-label="Second lead">${person(y)}</td><td data-label="Why it needs review">${esc(u.why)}</td><td data-label="Your decision"><button data-merge="${u.a}|${u.b}">Merge</button> <button data-reject="${u.a}|${u.b}">Not the same person</button></td></tr>`; }).join('')}</tbody></table>` + (s.unsure.length > 20 ? '<p class="muted">Showing the first 20.</p>' : '') : '');
   },
+  metrics(s) {
+    // Who sorted each lead is taken from before any changes by people.
+    const byAI = new Set(data.leads.filter((l) => l.result?.decidedBy === 'model').map((l) => l.id));
+    const waiting = s.leads.filter((l) => !l.result);
+    const ai = s.leads.filter((l) => l.result && byAI.has(l.id));
+    const rules = s.leads.filter((l) => l.result && !byAI.has(l.id));
+    const total = s.leads.length;
+    const pct = (n, d) => (d ? `${(100 * n / d).toFixed(n && n / d < 0.01 ? 1 : 0)}%` : '0%');
+    const bars = (rows, whole) => rows.map(([label, n, colour]) => `<div class="bar"><span>${label}</span><div><i style="width:${n ? Math.max(1, 100 * n / (whole || 1)) : 0}%;background:${colour}"></i></div><b>${n} <span class="muted">${pct(n, whole)}</span></b></div>`).join('');
+    const kinds = [
+      ['Genuine, Hot', (r) => r.group === 'Genuine' && r.priority === 'Hot', '#c0392b'],
+      ['Genuine, Warm', (r) => r.group === 'Genuine' && r.priority === 'Warm', '#d99a1e'],
+      ['Genuine, Cold', (r) => r.group === 'Genuine' && r.priority === 'Cold', '#3b7dbf'],
+      ['Not now', (r) => r.group === 'Not now', '#7b8794'],
+      ['Likely junk', (r) => r.group === 'Likely junk', '#4a5560'],
+    ];
+    const count = (list, test) => list.filter((l) => test(l.result)).length;
+    const review = (r) => r.needs_review === 'yes';
+    const row = (label, test) => `<tr><td>${label}</td><td>${count(ai, test)}</td><td>${count(rules, test)}</td><td>${count(ai, test) + count(rules, test)}</td></tr>`;
+    return `<div class="tiles">${[['Total leads', total], ['Read by AI', ai.length], ['Sorted by fixed rules', rules.length], ['Waiting for AI', waiting.length]].map(([t, n]) => `<div class="card"><div class="muted">${t}</div><strong>${n}</strong><div class="muted">${pct(n, total)}</div></div>`).join('')}</div>
+<div class="card"><h3>Gone through sorting or not</h3>${bars([['Read by AI', ai.length, '#14524a'], ['Sorted by fixed rules', rules.length, '#6a9c93'], ['Waiting for AI', waiting.length, '#c9d1d8']], total)}</div>
+<div class="card"><h3>What the AI decided (${ai.length} leads read)</h3>${bars(kinds.map(([t, test, colour]) => [t, count(ai, test), colour]), ai.length)}
+<h3>Needs review</h3>${bars([['Needs a person to check', count(ai, review), '#7a4fb5']], ai.length)}<p class="muted">Needs review is a flag on top of a group, so it is not added to the total.</p></div>
+<div class="card"><h3>All sorted leads</h3><table><tr><th>Group</th><th>Read by AI</th><th>Fixed rules</th><th>Total</th></tr>${kinds.map(([t, test]) => row(t, test)).join('')}
+<tr><th>Total sorted</th><th>${ai.length}</th><th>${rules.length}</th><th>${ai.length + rules.length}</th></tr>${row('Of which need review', review)}</table>
+<p class="muted">Counts include changes made by people. These show how far sorting has got, not how accurate it is. Accuracy results are in the GitHub README.</p></div>`;
+  },
   report(s) {
     const rows = report(s, ui.dim, ui.from, ui.to);
     const per100 = (n, d) => (d ? (100 * n / d).toFixed(1) : '-');
@@ -285,7 +312,7 @@ ${rows.map((r) => `<tr><td>${esc(r.key)}</td><td>${r.leads}</td><td>${r.scored}<
 
 function render() {
   const v = $('#view');
-  const tabs = data ? [['list', 'Lead list'], ...(isHead() ? [['review', 'Review pile']] : []), ...(TEAM.includes(role()) ? [] : [['report', 'Channel report']])] : [];
+  const tabs = data ? [['list', 'Lead list'], ...(isHead() ? [['review', 'Review pile']] : []), ...(TEAM.includes(role()) ? [] : [['report', 'Channel report'], ['metrics', 'Success metrics']])] : [];
   if (!tabs.some(([k]) => k === ui.tab)) ui.tab = 'list';
   $('#tabs').innerHTML = tabs.map(([k, t]) => `<button class="${ui.tab === k && !ui.lead ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('') + (data ? `<button data-do="reset">Reset demo changes</button><span class="muted">Today in this prototype: 5 Dec 2026</span>` : '');
   if (!data) {
