@@ -377,22 +377,30 @@ function store(mode, work) {
       const open = indexedDB.open('sampada-lead-desk', 1);
       open.onupgradeneeded = () => open.result.createObjectStore('kept');
       open.onerror = () => done(null);
+      open.onblocked = () => done(null);
       open.onsuccess = () => {
+        try {
         const tx = open.result.transaction('kept', mode);
         const req = work(tx.objectStore('kept'));
         tx.oncomplete = () => { open.result.close(); done(req.result); };
         tx.onerror = tx.onabort = () => { open.result.close(); done(null); };
+        } catch { done(null); }
       };
     } catch { done(null); }
   });
 }
 const remember = (what) => store('readwrite', (o) => o.put(what, 'last'));
+async function keep(files, demo) {
+  try {
+    await remember(demo ? { demo: true } : { files: await Promise.all(files.map(async (f) => ({ name: f.name, bytes: await f.arrayBuffer() }))) });
+  } catch (e) { console.warn('Files not kept for refresh', e); }
+}
 const forget = () => store('readwrite', (o) => o.delete('last'));
 async function restore() {
   const last = await store('readonly', (o) => o.get('last'));
   if (!last || data) return;
   if (last.demo) await loadDemo();
-  else await load(last.files);
+  else await load(last.files.map((f) => (f.bytes ? new File([f.bytes], f.name) : f)));
 }
 async function loadDemo() {
   toast('Loading the demo…');
@@ -437,8 +445,9 @@ async function load(files, shipped = {}, demo = false) {
       if (hit) apply(lead, hit);
     }
     bookings = find('booking') ? parseBookings(window.XLSX, await find('booking').arrayBuffer()) : [];
-    await remember(demo ? { demo: true } : { files });
     render();
+    // Saved after the leads are on screen, so a browser that cannot save never blocks them.
+    keep(files, demo);
     toast(`Imported ${data.records.length} records as ${data.leads.length} people`);
   } catch (e) { console.error(e); toast('Could not read the files. Check that they are the original exports.'); }
 }
