@@ -374,7 +374,7 @@ function render() {
 function store(mode, work) {
   return new Promise((done) => {
     try {
-      const open = indexedDB.open('sampada-lead-desk', 1);
+      const open = indexedDB.open('sampada-lead-desk-files', 1);
       open.onupgradeneeded = () => open.result.createObjectStore('kept');
       open.onerror = () => done(null);
       open.onblocked = () => done(null);
