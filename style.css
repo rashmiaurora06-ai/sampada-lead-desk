@@ -64,12 +64,10 @@ table.leads .tag{white-space:nowrap;display:inline-block;margin-bottom:2px}
 details summary{cursor:pointer;font-weight:600}
 details.card{padding-top:10px;padding-bottom:10px;margin-bottom:8px}
 details.card[open] summary{margin-bottom:8px}
-details.inline summary{display:inline-block;list-style:none;border:1px solid #14524a;color:#14524a;border-radius:8px;padding:8px 14px}
-details.inline summary::-webkit-details-marker{display:none}
-details.inline summary::after{content:' \25BE'}
-details.inline[open] summary{background:#14524a;color:#fff;margin-bottom:0}
-details.inline[open]{flex-basis:100%}
-details.inline[open] .row{margin-top:8px}
+#adminbox{flex-basis:100%}
+#adminbox[hidden]{display:none}
+button[data-do="admin"]{border:1px solid #14524a;color:#14524a;font-weight:600}
+button[data-do="admin"][aria-expanded="true"]{background:#14524a;color:#fff}
 
 .tag.Hot{background:#d3f0dc;color:#14532d}
 .tag.Warm{background:#ffe1bd;color:#7a3e00}
