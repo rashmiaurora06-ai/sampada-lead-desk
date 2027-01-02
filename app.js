@@ -103,7 +103,7 @@ function table(leads) {
 <td data-label="Why">${esc(reason(l))}${l.result?.redirect_from ? ` <span class="tag">Redirected from ${esc(l.result.redirect_from)}</span>` : ''}</td>
 <td data-label="Project">${esc(l.project || 'Not known')}<div class="muted">${esc(mask(l.budgetText) || (l.budget ? `${l.budget.max ?? l.budget.min + '+'} lakh` : ''))}</div></td>
 ${head ? `<td data-label="Owner">${esc(l.owner)}</td>` : ''}
-<td data-label="Call by" class="nowrap">${shortDate(l.due)}${!l.outcomes?.length && l.due && l.due.slice(0, 10) < TODAY ? ' <span class="tag junk-late">Overdue</span>' : ''}${l.followUp ? `<div class="muted">Follow up ${esc(l.followUp)}</div>` : ''}</td>
+<td data-label="Call by" class="nowrap">${shortDate(l.due)}${daysLate(l) ? ` <div><span class="tag late">${daysLate(l)} ${daysLate(l) === 1 ? 'day' : 'days'} late</span></div>` : ''}${l.followUp ? `<div class="muted">Follow up ${esc(l.followUp)}</div>` : ''}</td>
 <td data-label="Outcome">${outcomeCell(l)}</td></tr>`;
   return `<table class="leads"><thead><tr><th>Priority</th><th>Name</th><th>Contact</th><th>Why</th><th>Project</th>${head ? '<th>Owner</th>' : ''}<th>Call by</th><th>Call outcome</th></tr></thead><tbody>${leads.map(row).join('')}</tbody></table>`;
 }
@@ -129,11 +129,17 @@ function reviewTable(leads, whyTitle, why, actions) {
 const countText = (leads, mine) => `${leads.length === mine.length ? `${mine.length} leads` : `${leads.length} of ${mine.length} leads`}, hottest first, then oldest`;
 const results = (leads) => (leads.length ? table(leads.slice(0, ui.shown)) + more(leads.length) : '<p class="muted">No leads match these filters.</p>');
 const reachOf = (l) => (l.phone.status === 'ok' ? 'Has phone' : l.handle ? 'Instagram only' : l.email ? 'Email only' : 'No way to reach');
+// Lateness is flagged only for Hot and Warm leads that have no outcome yet.
+function daysLate(l) {
+  const day = l.due?.slice(0, 10);
+  if (!day || day >= TODAY || l.outcomes?.length || !['Hot', 'Warm'].includes(l.result?.priority)) return 0;
+  return Math.round((Date.parse(TODAY) - Date.parse(day)) / 864e5);
+}
 const dueOf = (l) => {
   const day = l.due?.slice(0, 10);
   if (!day) return 'No date';
   if (day === TODAY) return 'Due today';
-  return day > TODAY ? 'Due later' : l.outcomes?.length ? '' : 'Overdue';
+  return day > TODAY ? 'Due later' : daysLate(l) ? 'Overdue' : '';
 };
 function contactMatches(l, q) {
   const digits = q.replace(/\D/g, '');
@@ -153,14 +159,29 @@ function filtered(s) {
     && (!f.project || (l.project || 'Not known') === f.project)
     && (!f.owner || l.owner === f.owner)
     && (!f.due || dueOf(l) === f.due)
-    && (!f.outcome || (l.outcomes?.at(-1)?.outcome || 'No outcome yet') === f.outcome));
+    && (!f.outcome || (l.outcomes?.at(-1)?.outcome || 'No outcome yet') === f.outcome)
+    && (!f.special || special(l, f.special)));
   return { mine, leads };
+}
+// One click views for the sales team. Each one replaces the filters.
+const QUICK = [['All', {}, ''], ['Hot', { priority: 'Hot' }, 'Hot'], ['Warm', { priority: 'Warm' }, 'Warm'],
+  ['Needs review', { special: 'Needs review' }, 'review'], ['Needs message', { special: 'Needs message' }, 'msg']];
+// Needs message: no working phone, but a handle or email to write to, and nothing recorded yet.
+const special = (l, want) => (want === 'Needs review' ? l.result?.needs_review === 'yes'
+  : ['Instagram only', 'Email only'].includes(reachOf(l)) && !l.outcomes?.length && l.result?.group !== 'Likely junk');
+function quickBar(mine) {
+  const now = JSON.stringify(Object.fromEntries(Object.entries(ui.f).filter(([, v]) => v)));
+  return QUICK.map(([label, f, css], i) => {
+    const n = mine.filter((l) => (!f.priority || l.result?.priority === f.priority) && (!f.special || special(l, f.special))).length;
+    return `<button class="quick ${css}" data-quick="${i}" aria-pressed="${now === JSON.stringify(f)}">${label} (${n})</button>`;
+  }).join('');
 }
 // Only the results are redrawn, so the cursor stays in the search box.
 function applyFilters() {
   const { mine, leads } = filtered(deskState(data.leads, data.unsure, actions));
   $('#results').innerHTML = results(leads);
   $('#count').textContent = countText(leads, mine);
+  $('#quick').innerHTML = quickBar(mine);
   const on = Object.values(ui.f).filter(Boolean).length;
   $('[data-fold="filters"] summary').textContent = `Filters${on ? ` (${on} on)` : ''}`;
 }
@@ -225,7 +246,7 @@ const screens = {
     const pick = (key, label, list) => `<label>${label}<select data-filter="${key}">${options(list, ui.f[key], 'All')}</select></label>`;
     const type = (key, label, hint) => `<label>${label}<input type="search" data-filter="${key}" value="${esc(ui.f[key])}" placeholder="${hint}"></label>`;
     const on = Object.values(ui.f).filter(Boolean).length;
-    return nextSteps() + (isHead() ? aiPanel() : '') + fold('filters', `Filters${on ? ` (${on} on)` : ''}`, `<div class="filters">
+    return nextSteps() + (isHead() ? aiPanel() : '') + `<div class="row" id="quick">${quickBar(mine)}</div>` + fold('filters', `Filters${on ? ` (${on} on)` : ''}`, `<div class="filters">
 ${pick('priority', 'Priority', ['Hot', 'Warm', 'Cold', 'Not now', 'Unscored'])}
 ${type('name', 'Name', 'Name or lead ID')}
 ${type('contact', 'Contact', 'Number, handle or email')}
@@ -282,8 +303,8 @@ ${isHead() ? `<div class="card row"><strong>Sales head only</strong><input id="o
     const pct = (n, d) => (d ? `${(100 * n / d).toFixed(n && n / d < 0.01 ? 1 : 0)}%` : '0%');
     const bars = (rows, whole) => rows.map(([label, n, colour]) => `<div class="bar"><span>${label}</span><div><i style="width:${n ? Math.max(1, 100 * n / (whole || 1)) : 0}%;background:${colour}"></i></div><b>${n} <span class="muted">${pct(n, whole)}</span></b></div>`).join('');
     const kinds = [
-      ['Genuine, Hot', (r) => r.group === 'Genuine' && r.priority === 'Hot', '#c0392b'],
-      ['Genuine, Warm', (r) => r.group === 'Genuine' && r.priority === 'Warm', '#d99a1e'],
+      ['Genuine, Hot', (r) => r.group === 'Genuine' && r.priority === 'Hot', '#2e8b57'],
+      ['Genuine, Warm', (r) => r.group === 'Genuine' && r.priority === 'Warm', '#e8871e'],
       ['Genuine, Cold', (r) => r.group === 'Genuine' && r.priority === 'Cold', '#3b7dbf'],
       ['Not now', (r) => r.group === 'Not now', '#7b8794'],
       ['Likely junk', (r) => r.group === 'Likely junk', '#4a5560'],
@@ -294,7 +315,7 @@ ${isHead() ? `<div class="card row"><strong>Sales head only</strong><input id="o
     return `<div class="tiles">${[['Total leads', total], ['Read by AI', ai.length], ['Sorted by fixed rules', rules.length], ['Waiting for AI', waiting.length]].map(([t, n]) => `<div class="card"><div class="muted">${t}</div><strong>${n}</strong><div class="muted">${pct(n, total)}</div></div>`).join('')}</div>
 <div class="card"><h3>Gone through sorting or not</h3>${bars([['Read by AI', ai.length, '#14524a'], ['Sorted by fixed rules', rules.length, '#6a9c93'], ['Waiting for AI', waiting.length, '#c9d1d8']], total)}</div>
 <div class="card"><h3>What the AI decided (${ai.length} leads read)</h3>${bars(kinds.map(([t, test, colour]) => [t, count(ai, test), colour]), ai.length)}
-<h3>Needs review</h3>${bars([['Needs a person to check', count(ai, review), '#7a4fb5']], ai.length)}<p class="muted">Needs review is a flag on top of a group, so it is not added to the total.</p></div>
+<h3>Needs review</h3>${bars([['Needs a person to check', count(ai, review), '#e0567a']], ai.length)}<p class="muted">Needs review is a flag on top of a group, so it is not added to the total.</p></div>
 <div class="card"><h3>All sorted leads</h3><table><tr><th>Group</th><th>Read by AI</th><th>Fixed rules</th><th>Total</th></tr>${kinds.map(([t, test]) => row(t, test)).join('')}
 <tr><th>Total sorted</th><th>${ai.length}</th><th>${rules.length}</th><th>${ai.length + rules.length}</th></tr>${row('Of which need review', review)}</table>
 <p class="muted">Counts include changes made by people. These show how far sorting has got, not how accurate it is. Accuracy results are in the GitHub README.</p></div>`;
@@ -393,9 +414,10 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', (e) => { const k = e.target.dataset.set; if (k) { ui[k] = e.target.value; ui.shown = 50; render(); } });
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-tab],[data-open],[data-do],[data-outcome],[data-why],[data-restore],[data-junk],[data-remove],[data-merge],[data-reject],[data-book]');
+  const t = e.target.closest('[data-tab],[data-open],[data-do],[data-outcome],[data-why],[data-restore],[data-junk],[data-remove],[data-merge],[data-reject],[data-book],[data-quick]');
   if (!t) return;
   const d = t.dataset, id = ui.lead;
+  if (d.quick) { ui.f = { ...QUICK[d.quick][1] }; ui.shown = 50; return render(); }
   if (d.restore) return act({ type: 'override', id: d.restore, group: 'Genuine', priority: 'Warm', why: 'Restored from review pile' });
   if (d.junk) return act({ type: 'confirmJunk', id: d.junk });
   if (d.remove) return confirm('Remove this person from the lead desk?') && act({ type: 'remove', id: d.remove });

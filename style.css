@@ -31,7 +31,6 @@ table.leads th,table.leads td{text-align:left;vertical-align:top;padding:8px;bor
 table.leads th{background:#eef3f2;font-size:12px}
 .nowrap{white-space:nowrap}
 button.link{border:0;background:none;padding:0;font-weight:600;color:#14524a;text-decoration:underline;text-align:left}
-.junk-late{background:#c0392b;color:#fff}
 .out{display:flex;flex-direction:column;gap:4px;min-width:150px}
 .out select,.out input,.out button{font-size:13px;padding:4px 6px;width:100%}
 .out [hidden]{display:none}
@@ -68,3 +67,18 @@ details.card[open] summary{margin-bottom:8px}
 details.inline{margin-left:auto;font-size:13px}
 details.inline summary{font-weight:400;color:#66717e}
 details.inline[open] .row{margin-top:6px}
+
+.tag.Hot{background:#d3f0dc;color:#14532d}
+.tag.Warm{background:#ffe1bd;color:#7a3e00}
+.tag.review{background:#ffd5df;color:#9d174d}
+.tag.late{background:#fff;border:1px solid #b9c1ca;color:#4a5560;white-space:nowrap}
+
+/* Column headings stay on screen while the list scrolls. On a narrow screen the rows are cards. */
+@media (min-width:901px){table.leads thead th{position:sticky;top:0;z-index:4;box-shadow:0 1px 0 #cfd6dd}}
+
+#quick{margin:8px 0}
+button.quick{border-radius:20px;font-weight:600}
+button.quick.Hot{background:#d3f0dc;color:#14532d;border-color:#9fd3b0}
+button.quick.Warm{background:#ffe1bd;color:#7a3e00;border-color:#efb877}
+button.quick.review{background:#ffd5df;color:#9d174d;border-color:#f0a3b8}
+button.quick[aria-pressed="true"]{outline:3px solid #14524a;outline-offset:1px}
