@@ -64,9 +64,12 @@ table.leads .tag{white-space:nowrap;display:inline-block;margin-bottom:2px}
 details summary{cursor:pointer;font-weight:600}
 details.card{padding-top:10px;padding-bottom:10px;margin-bottom:8px}
 details.card[open] summary{margin-bottom:8px}
-details.inline{margin-left:auto;font-size:13px}
-details.inline summary{font-weight:400;color:#66717e}
-details.inline[open] .row{margin-top:6px}
+details.inline summary{display:inline-block;list-style:none;border:1px solid #14524a;color:#14524a;border-radius:8px;padding:8px 14px}
+details.inline summary::-webkit-details-marker{display:none}
+details.inline summary::after{content:' \25BE'}
+details.inline[open] summary{background:#14524a;color:#fff;margin-bottom:0}
+details.inline[open]{flex-basis:100%}
+details.inline[open] .row{margin-top:8px}
 
 .tag.Hot{background:#d3f0dc;color:#14532d}
 .tag.Warm{background:#ffe1bd;color:#7a3e00}
@@ -82,3 +85,4 @@ button.quick.Hot{background:#d3f0dc;color:#14532d;border-color:#9fd3b0}
 button.quick.Warm{background:#ffe1bd;color:#7a3e00;border-color:#efb877}
 button.quick.review{background:#ffd5df;color:#9d174d;border-color:#f0a3b8}
 button.quick[aria-pressed="true"]{outline:3px solid #14524a;outline-offset:1px}
+@media (max-width:600px){.scroll table th,.scroll table td{padding:4px;font-size:12px}}

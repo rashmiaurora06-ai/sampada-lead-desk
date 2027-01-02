@@ -300,6 +300,9 @@ ${isHead() ? `<div class="card row"><strong>Sales head only</strong><input id="o
     const ai = s.leads.filter((l) => l.result && byAI.has(l.id));
     const rules = s.leads.filter((l) => l.result && !byAI.has(l.id));
     const total = s.leads.length;
+    const work = s.leads.filter((l) => l.result?.group !== 'Likely junk');
+    const mineOf = (agent) => work.filter((l) => l.owner === agent);
+    const assigned = TEAM.reduce((n, t) => n + mineOf(t).length, 0);
     const pct = (n, d) => (d ? `${(100 * n / d).toFixed(n && n / d < 0.01 ? 1 : 0)}%` : '0%');
     const bars = (rows, whole) => rows.map(([label, n, colour]) => `<div class="bar"><span>${label}</span><div><i style="width:${n ? Math.max(1, 100 * n / (whole || 1)) : 0}%;background:${colour}"></i></div><b>${n} <span class="muted">${pct(n, whole)}</span></b></div>`).join('');
     const kinds = [
@@ -314,6 +317,9 @@ ${isHead() ? `<div class="card row"><strong>Sales head only</strong><input id="o
     const row = (label, test) => `<tr><td>${label}</td><td>${count(ai, test)}</td><td>${count(rules, test)}</td><td>${count(ai, test) + count(rules, test)}</td></tr>`;
     return `<div class="tiles">${[['Total leads', total], ['Read by AI', ai.length], ['Sorted by fixed rules', rules.length], ['Waiting for AI', waiting.length]].map(([t, n]) => `<div class="card"><div class="muted">${t}</div><strong>${n}</strong><div class="muted">${pct(n, total)}</div></div>`).join('')}</div>
 <div class="card"><h3>Gone through sorting or not</h3>${bars([['Read by AI', ai.length, '#14524a'], ['Sorted by fixed rules', rules.length, '#6a9c93'], ['Waiting for AI', waiting.length, '#c9d1d8']], total)}</div>
+<div class="card"><h3>Leads assigned to each sales agent</h3>${bars(TEAM.map((t) => [t, mineOf(t).length, '#14524a']), assigned)}
+<div class="scroll"><table><tr><th>Sales agent</th><th>Assigned</th><th>Hot</th><th>Warm</th><th>Needs review</th><th>Outcome recorded</th></tr>${TEAM.map((t) => { const m = mineOf(t); return `<tr><td>${t}</td><td>${m.length}</td><td>${m.filter((l) => l.result?.priority === 'Hot').length}</td><td>${m.filter((l) => l.result?.priority === 'Warm').length}</td><td>${m.filter((l) => l.result?.needs_review === 'yes').length}</td><td>${m.filter((l) => l.outcomes?.length).length}</td></tr>`; }).join('')}</table></div>
+<p class="muted">Likely junk is not counted as assigned work.</p></div>
 <div class="card"><h3>What the AI decided (${ai.length} leads read)</h3>${bars(kinds.map(([t, test, colour]) => [t, count(ai, test), colour]), ai.length)}
 <h3>Needs review</h3>${bars([['Needs a person to check', count(ai, review), '#e0567a']], ai.length)}<p class="muted">Needs review is a flag on top of a group, so it is not added to the total.</p></div>
 <div class="card"><h3>All sorted leads</h3><table><tr><th>Group</th><th>Read by AI</th><th>Fixed rules</th><th>Total</th></tr>${kinds.map(([t, test]) => row(t, test)).join('')}
