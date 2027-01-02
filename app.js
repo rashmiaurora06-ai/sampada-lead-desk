@@ -23,7 +23,7 @@ const phone = (p) => (p.digits ? `${role() === 'Owner' ? `••••${p.digits
 const when = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '');
 
 let data = null, bookings = [], actions = JSON.parse(safeGet('sld-actions') || '[]');
-let ui = { tab: 'list', lead: null, shown: 50, f: {}, dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
+let ui = { tab: 'list', lead: null, shown: 50, f: {}, open: {}, dim: 'Channel', from: '2026-10-05', to: TODAY, drafts: {} };
 function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function act(a) {
   actions.push({ ...a, at: `${TODAY}T${new Date().toTimeString().slice(0, 5)}`, by: role() });
@@ -68,7 +68,7 @@ function showChosen() {
   $('#picked').innerHTML = `${note}<button class="primary" data-do="next">${NEXT_LABEL}</button>`;
 }
 // What to do once the leads are on screen.
-const nextSteps = () => `<div class="card"><strong>What to do next</strong><ol><li>Click a name to see the brief and history. Tap a number to call, or copy the reply if there is no number. Then save the outcome.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol></div>`;
+const nextSteps = () => fold('help', 'What to do next', `<ol><li>Click a name to see the brief and history. Tap a number to call, or copy the reply if there is no number. Then save the outcome.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>. <strong>Read all</strong> is under <strong>Admin</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol>`);
 
 // A dialling link, only for real looking numbers and never in the read only Owner view.
 const callLink = (p) => (p.status === 'ok' && !readOnly() ? `<a href="tel:${/^[6-9]\d{9}$/.test(p.digits) ? '+91' : '+'}${p.digits}" title="Tap to call">${esc(phone(p))}</a>` : esc(phone(p)));
@@ -161,18 +161,24 @@ function applyFilters() {
   const { mine, leads } = filtered(deskState(data.leads, data.unsure, actions));
   $('#results').innerHTML = results(leads);
   $('#count').textContent = countText(leads, mine);
+  const on = Object.values(ui.f).filter(Boolean).length;
+  $('[data-fold="filters"] summary').textContent = `Filters${on ? ` (${on} on)` : ''}`;
 }
 
 // AI sorting: five leads per request, two requests at a time.
 let ai = { running: false, done: 0, total: 0, cost: 0, error: '', pass: '' };
 const waiting = () => data.leads.filter((l) => !l.result);
+// Sections that stay folded until clicked, and keep their state when the screen redraws.
+const fold = (key, title, body, css = 'card') => `<details class="${css}" data-fold="${key}" ${ui.open[key] ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
 function aiPanel() {
   const left = waiting().length;
   const status = `${data.leads.filter((l) => l.result?.decidedBy === 'model').length} read by AI, ${left} waiting. Cost this session: $${ai.cost.toFixed(2)}`;
   const controls = ai.running ? `<span>Reading ${ai.done} of ${ai.total}…</span><button data-do="stop">Stop</button>`
-    : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button data-do="peek" aria-pressed="false">Show</button><button class="primary" data-do="score5">Read 5 leads</button><button data-do="scoreall">Read all ${left}</button>` : '';
-  const save = !ai.running && data.leads.some((l) => l.result?.decidedBy === 'model') ? '<button data-do="export">Save AI results for demo</button>' : '';
-  return `<div class="card"><div class="row"><strong>AI sorting</strong>${controls}${save}</div><div class="muted">${status}</div>${ai.error ? `<div role="alert">${esc(ai.error)}</div>` : ''}</div>`;
+    : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button data-do="peek" aria-pressed="false">Show</button><button class="primary" data-do="score5">Read 5 leads</button>` : '';
+  const setup = ai.running ? '' : (left ? `<button data-do="scoreall">Read all ${left}</button>` : '')
+    + (data.leads.some((l) => l.result?.decidedBy === 'model') ? '<button data-do="export">Save AI results for demo</button>' : '');
+  const admin = setup ? fold('admin', 'Admin', `<div class="row">${setup}</div>`, 'inline') : '';
+  return `<div class="card"><div class="row"><strong>AI sorting</strong>${controls}${admin}</div><div class="muted">${status}</div>${ai.error ? `<div role="alert">${esc(ai.error)}</div>` : ''}</div>`;
 }
 async function scoreLeads(limit) {
   ai.pass = $('#pass').value;
@@ -218,7 +224,8 @@ const screens = {
     const projects = [...new Set(s.leads.map((l) => l.project).filter(Boolean))].sort();
     const pick = (key, label, list) => `<label>${label}<select data-filter="${key}">${options(list, ui.f[key], 'All')}</select></label>`;
     const type = (key, label, hint) => `<label>${label}<input type="search" data-filter="${key}" value="${esc(ui.f[key])}" placeholder="${hint}"></label>`;
-    return nextSteps() + (isHead() ? aiPanel() : '') + `<div class="card"><div class="filters">
+    const on = Object.values(ui.f).filter(Boolean).length;
+    return nextSteps() + (isHead() ? aiPanel() : '') + fold('filters', `Filters${on ? ` (${on} on)` : ''}`, `<div class="filters">
 ${pick('priority', 'Priority', ['Hot', 'Warm', 'Cold', 'Not now', 'Unscored'])}
 ${type('name', 'Name', 'Name or lead ID')}
 ${type('contact', 'Contact', 'Number, handle or email')}
@@ -227,7 +234,7 @@ ${pick('project', 'Project', [...projects, 'Not known'])}
 ${team ? '' : pick('owner', 'Owner', TEAM)}
 ${pick('due', 'Call by', ['Overdue', 'Due today', 'Due later', 'No date'])}
 ${pick('outcome', 'Call outcome', ['No outcome yet', ...OUTCOMES])}
-</div><div class="row"><span class="muted" id="count">${countText(leads, mine)}</span> <button data-do="clearf">Clear filters</button></div></div>
+</div><button data-do="clearf">Clear filters</button>`) + `<p class="muted" id="count">${countText(leads, mine)}</p>
 <div id="results">${results(leads)}</div>`;
   },
   detail(s) {
@@ -376,6 +383,7 @@ async function load(files, shipped = {}) {
 }
 
 // What is typed in a row is kept until saved, even if the list redraws.
+document.addEventListener('toggle', (e) => { const k = e.target.dataset?.fold; if (k) ui.open[k] = e.target.open; }, true);
 document.addEventListener('input', (e) => {
   const { draft, id, filter } = e.target.dataset;
   if (filter) { ui.f[filter] = e.target.value; ui.shown = 50; return applyFilters(); }
