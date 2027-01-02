@@ -4,13 +4,30 @@ Prototype for the Codebasics AI PM Cohort 3 capstone, Real Estate Lead Filtering
 Sampada Developers is fictional and all data here is synthetic.
 
 ## Status
-- Built: import of the five channel files, phone cleaning, merging, rules, the four screens and AI sorting.
+- Built: import of the five channel files, phone cleaning, merging, rules, AI sorting, the four PRD screens (lead list, lead detail, review pile, channel report), plus My day and Success metrics.
 - Real: import, merging, rules and model calls. Claude Haiku 5.5 reads each lead; low confidence goes to Claude Sonnet 5.6.
 - The seven test cases from PRD 17.5 run on the /tests.html page.
 - Last live run, 1 January 2027: 7 of 7 passed, AI cost $0.033. This checks the seven scenarios only, not accuracy.
 - Accuracy check (PRD 17.6): run on 1 January 2027. Results below: six targets met, junk caught and model cost missed.
 - Simulated: login (role switch) and sending. Nothing is sent to anyone.
 - Changes such as overrides and outcomes are kept in your browser only.
+
+## Who sees what
+
+Login is simulated: you pick a name. It is not a secure sign in.
+
+| Role | What they see and do |
+|---|---|
+| Salesperson (Hiral, Kunal, Mehul, Pooja, Arif) | Only their own leads. My day shows total, Hot, Warm and Need a message counts, each opening a list of 10 per page, and the next lead to contact. They record outcomes, override their own leads and run AI sorting on their own leads. |
+| Sales head | All leads, totals per salesperson, review pile, merge and split, channel report, success metrics, lead file import and AI sorting, including Read all. |
+| Owner | Read only lead list, channel report and success metrics. Phone numbers are cut to the last four digits. |
+
+## Differences from the PRD
+
+- Salespeople and the sales head see full phone numbers, so they can tap to call. PRD 17.2 says last four digits only. All data is synthetic.
+- My day and Success metrics are additions to the screens in PRD 17.1.
+- Owners are given to leads round robin in arrival order, not hottest first, so reading more leads never moves a lead between salespeople.
+- The product is now called Sampada Sales CRM Agent. The PRD calls it Sampada Lead Desk.
 
 ## Scope
 
@@ -21,14 +38,14 @@ Step by step instructions and the data files are on the `/guide.html` page of th
 
 ## Run the app
     python3 -m http.server 8000
-Open http://localhost:8000 and choose the files from sample-data.
+Open http://localhost:8000. To import files yourself, sign in as Sales head, click **Import lead files** and choose the files from sample-data.
 
 ## Demo
-Click **Load demo** to load the fictional course dataset without choosing files. Saved AI answers are read from `demo-scores.json` when present.
+The fictional course dataset loads by itself on the first visit. Pick a name to start. **Reset demo changes** (top right) clears outcomes and other changes saved in the browser. Saved AI answers are read from `demo-scores.json` when present.
 
 ## AI sorting
 Set two environment variables in Vercel, then redeploy: `ANTHROPIC_API_KEY` and `APP_PASSCODE` (any long phrase you choose).
-Sign in as Sales head, enter the passcode and read 5 leads first. It works only on the deployed link.
+Sign in as the Sales head or a salesperson, open the lead list, enter the passcode and click **Read 5 leads** or **Read 20 leads**. It works only on the deployed link.
 The model is never sent the name, phone, email or handle. Answers are cached in the browser.
 
 ## Test cases
