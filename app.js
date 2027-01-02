@@ -93,6 +93,23 @@ ${head ? `<td data-label="Owner">${esc(l.owner)}</td>` : ''}
   return `<table class="leads"><thead><tr><th>Priority</th><th>Name</th><th>Phone</th><th>Why</th><th>Project</th>${head ? '<th>Owner</th>' : ''}<th>Call by</th><th>Call outcome</th></tr></thead><tbody>${leads.map(row).join('')}</tbody></table>`;
 }
 
+// Why a person has to look, worked out from the lead and the AI's confidence.
+const whyReview = (l) => {
+  if (l.phone.status !== 'ok' && !l.email && !l.handle) return 'No working phone or other way to reach them';
+  if (conf(l) === 'Low') return 'The AI is not sure (low confidence)';
+  return 'Signals conflict or there is too little to decide';
+};
+function reviewTable(leads, whyTitle, why, actions) {
+  return `<table class="leads"><thead><tr><th>Priority</th><th>Name</th><th>Phone</th><th>${whyTitle}</th><th>Project</th><th>Owner</th><th>Your decision</th></tr></thead><tbody>${leads.map((l) => `<tr>
+<td data-label="Priority">${badge(l)}</td>
+<td data-label="Name"><button class="link" data-open="${l.id}">${esc(l.name)}</button><div class="muted">${l.id} · ${esc(l.channels.join(', '))}</div></td>
+<td data-label="Phone" class="nowrap">${callLink(l.phone)}</td>
+<td data-label="${whyTitle}">${why(l)}</td>
+<td data-label="Project">${esc(l.project || 'Not known')}</td>
+<td data-label="Owner">${esc(l.owner || 'Not assigned')}</td>
+<td data-label="Your decision">${actions(l)}</td></tr>`).join('')}</tbody></table>`;
+}
+
 // AI sorting: five leads per request, two requests at a time.
 let ai = { running: false, done: 0, total: 0, cost: 0, error: '', pass: '' };
 const waiting = () => data.leads.filter((l) => !l.result);
@@ -178,10 +195,15 @@ ${isHead() ? `<div class="card row"><strong>Sales head only</strong><input id="o
     const removals = s.leads.filter((l) => l.removalRequested);
     const byId = new Map(s.leads.map((l) => [l.id, l]));
     const section = (t, n, html) => `<h3>${t} (${n})</h3>${html || '<p class="muted">Nothing here.</p>'}`;
-    return section('Likely junk', junk.length, junk.slice(0, ui.shown).map((l) => card(l, `<div class="row"><button data-restore="${l.id}">Restore</button><button data-junk="${l.id}">Confirm junk</button></div>`)).join('') + more(junk.length))
-      + section('Needs review', unsureLeads.length, unsureLeads.slice(0, ui.shown).map((l) => card(l)).join(''))
-      + section('Removal requests', removals.length, removals.map((l) => card(l, `<button data-remove="${l.id}">Complete removal</button>`)).join(''))
-      + section('Unsure merges', s.unsure.length, s.unsure.slice(0, 20).map((u) => `<div class="card">${[u.a, u.b].map((id) => { const l = byId.get(id); return `<div class="lead" data-open="${id}">${id} · ${esc(l.name)} · ${esc(l.project)} · ${esc(phone(l.phone))} · ${esc(l.channels.join(', '))}</div>`; }).join('')}<div class="muted">${esc(u.why)}</div><div class="row"><button data-merge="${u.a}|${u.b}">Merge</button><button data-reject="${u.a}|${u.b}">Not the same person</button></div></div>`).join('') + (s.unsure.length > 20 ? '<p class="muted">Showing the first 20.</p>' : ''));
+    const pair = (u) => [u.a, u.b].map((id) => byId.get(id));
+    const person = (l) => `<button class="link" data-open="${l.id}">${esc(l.name)}</button><div class="muted">${l.id} · ${esc(l.channels.join(', '))}</div><div>${esc(phone(l.phone))}</div><div class="muted">${esc(l.project || 'Project not known')}</div>`;
+    return section('Likely junk', junk.length, junk.length ? reviewTable(junk.slice(0, ui.shown), 'Why it looks like junk', (l) => esc(reason(l)),
+        (l) => `<button data-restore="${l.id}">Restore</button> <button data-junk="${l.id}">Confirm junk</button>`) + more(junk.length) : '')
+      + section('Needs review', unsureLeads.length, unsureLeads.length ? reviewTable(unsureLeads.slice(0, ui.shown), 'Why it needs review',
+        (l) => `<strong>${whyReview(l)}</strong><div>${esc(reason(l))}</div>`, (l) => `<button data-open="${l.id}">Open and decide</button>`) : '')
+      + section('Removal requests', removals.length, removals.length ? reviewTable(removals, 'Why it is here', () => 'They asked to be removed, so contact stops',
+        (l) => `<button data-remove="${l.id}">Complete removal</button>`) : '')
+      + section('Unsure merges', s.unsure.length, s.unsure.length ? `<table class="leads"><thead><tr><th>First lead</th><th>Second lead</th><th>Why it needs review</th><th>Your decision</th></tr></thead><tbody>${s.unsure.slice(0, 20).map((u) => { const [x, y] = pair(u); return `<tr><td data-label="First lead">${person(x)}</td><td data-label="Second lead">${person(y)}</td><td data-label="Why it needs review">${esc(u.why)}</td><td data-label="Your decision"><button data-merge="${u.a}|${u.b}">Merge</button> <button data-reject="${u.a}|${u.b}">Not the same person</button></td></tr>`; }).join('')}</tbody></table>` + (s.unsure.length > 20 ? '<p class="muted">Showing the first 20.</p>' : '') : '');
   },
   report(s) {
     const rows = report(s, ui.dim, ui.from, ui.to);
