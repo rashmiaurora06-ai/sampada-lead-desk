@@ -28,7 +28,7 @@ Click **Load demo** to load the fictional course dataset without choosing files.
 
 ## AI sorting
 Set two environment variables in Vercel, then redeploy: `ANTHROPIC_API_KEY` and `APP_PASSCODE` (any long phrase you choose).
-Sign in as Sales head, enter the passcode and read 25 leads first. It works only on the deployed link.
+Sign in as Sales head, enter the passcode and read 5 leads first. It works only on the deployed link.
 The model is never sent the name, phone, email or handle. Answers are cached in the browser.
 
 ## Test cases

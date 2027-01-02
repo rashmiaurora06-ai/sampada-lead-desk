@@ -63,7 +63,7 @@ function showChosen() {
     : '<p role="alert">Add at least one channel file.</p>');
 }
 // What to do once the leads are on screen.
-const nextSteps = () => `<div class="card"><strong>What to do next</strong><ol><li>Click any lead to see the reason, brief and history.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 25 leads</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol></div>`;
+const nextSteps = () => `<div class="card"><strong>What to do next</strong><ol><li>Click any lead to see the reason, brief and history.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 5 leads</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol></div>`;
 
 // AI sorting: five leads per request, two requests at a time.
 let ai = { running: false, done: 0, total: 0, cost: 0, error: '', pass: '' };
@@ -72,7 +72,7 @@ function aiPanel() {
   const left = waiting().length;
   const status = `${data.leads.filter((l) => l.result?.decidedBy === 'model').length} read by AI, ${left} waiting. Cost this session: $${ai.cost.toFixed(2)}`;
   const controls = ai.running ? `<span>Reading ${ai.done} of ${ai.total}…</span><button data-do="stop">Stop</button>`
-    : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button class="primary" data-do="score25">Read 25 leads</button><button data-do="scoreall">Read all ${left}</button>` : '';
+    : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button class="primary" data-do="score5">Read 5 leads</button><button data-do="scoreall">Read all ${left}</button>` : '';
   const save = !ai.running && data.leads.some((l) => l.result?.decidedBy === 'model') ? '<button data-do="export">Save AI results for demo</button>' : '';
   return `<div class="card"><div class="row"><strong>AI sorting</strong>${controls}${save}</div><div class="muted">${status}</div>${ai.error ? `<div role="alert">${esc(ai.error)}</div>` : ''}</div>`;
 }
@@ -254,7 +254,7 @@ document.addEventListener('click', (e) => {
   if (d.do === 'demo') return loadDemo();
   if (d.do === 'next') return load([...chosen.values()]);
   if (d.do === 'export') return exportScores();
-  if (d.do === 'score25') return scoreLeads(25);
+  if (d.do === 'score5') return scoreLeads(5);
   if (d.do === 'scoreall') return confirm(`Read all ${waiting().length} leads? This uses your API credits and takes a while. Keep this tab open.`) && scoreLeads(Infinity);
   if (d.do === 'stop') ai.running = false;
   if (d.do === 'back') ui.lead = null;
