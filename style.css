@@ -107,3 +107,6 @@ button.tile.msg{background:#d6e8fa;color:#123a63;border-color:#a8c8ea}
 .bigcontact a{display:inline-block;background:#14524a;color:#fff;border-radius:8px;padding:10px 18px;text-decoration:none}
 .bigcontact a::before{content:'Call ';font-weight:600}
 .bigcontact a[href^="mailto"]::before{content:'Email '}
+
+/* Demo tool, kept out of the way of the daily tabs. */
+#tabs button.reset{margin-left:auto;border:0;background:none;color:#6b7280;font-size:13px;text-decoration:underline}
