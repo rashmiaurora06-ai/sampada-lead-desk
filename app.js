@@ -51,6 +51,20 @@ const card = (l, extra = '') => `<div class="card lead" data-open="${l.id}"><div
 const more = (n) => (n > ui.shown ? `<button data-do="more">Show more (${n - ui.shown} left)</button>` : '');
 const options = (list, value, all) => `<option value="">${all}</option>` + list.map((o) => `<option ${o === value ? 'selected' : ''}>${esc(o)}</option>`).join('');
 
+// Files picked on the start screen, kept until Next is pressed.
+const chosen = new Map();
+const chosenFor = (word) => [...chosen.keys()].some((n) => n.includes(word));
+function showChosen() {
+  if (!chosen.size) return;
+  const notAdded = Object.entries(FILES).filter(([k]) => !chosenFor(k === 'web' ? 'website' : k === 'call' ? 'call_log' : k)).map(([, f]) => f);
+  const ready = notAdded.length < Object.keys(FILES).length;
+  $('#picked').innerHTML = `<p>Added: ${[...chosen.values()].map((f) => esc(f.name)).join(', ')}</p>` + (ready
+    ? `${notAdded.length ? `<p class="muted">Not added (optional): ${notAdded.join(', ')}</p>` : ''}<button class="primary" data-do="next">Next: show the lead list</button>`
+    : '<p role="alert">Add at least one channel file.</p>');
+}
+// What to do once the leads are on screen.
+const nextSteps = () => `<div class="card"><strong>What to do next</strong><ol><li>Click any lead to see the reason, brief and history.</li>${isHead() ? '<li>To sort unread leads, enter the passcode and click <strong>Read 25 leads</strong>.</li><li>Open <strong>Review pile</strong> to check likely junk.</li>' : ''}${TEAM.includes(role()) ? '' : '<li>Open <strong>Channel report</strong> for results by channel.</li>'}</ol></div>`;
+
 // AI sorting: five leads per request, two requests at a time.
 let ai = { running: false, done: 0, total: 0, cost: 0, error: '', pass: '' };
 const waiting = () => data.leads.filter((l) => !l.result);
@@ -107,7 +121,7 @@ const screens = {
     if (ui.group) leads = leads.filter((l) => (l.result?.group || 'Unscored') === ui.group);
     if (ui.project) leads = leads.filter((l) => l.project === ui.project);
     const projects = [...new Set(s.leads.map((l) => l.project).filter(Boolean))].sort();
-    return (isHead() ? aiPanel() : '') + `<div class="row card">${TEAM.includes(role()) ? '' : `<select data-set="owner">${options(TEAM, ui.owner, 'All owners')}</select>`}
+    return nextSteps() + (isHead() ? aiPanel() : '') + `<div class="row card">${TEAM.includes(role()) ? '' : `<select data-set="owner">${options(TEAM, ui.owner, 'All owners')}</select>`}
 <select data-set="group">${options(['Genuine', 'Not now', 'Unscored'], ui.group, 'All groups')}</select><select data-set="project">${options(projects, ui.project, 'All projects')}</select>
 <span class="muted">${leads.length} leads, hottest first, then oldest</span></div>` + leads.slice(0, ui.shown).map((l) => card(l)).join('') + more(leads.length);
   },
@@ -165,9 +179,10 @@ function render() {
   if (!tabs.some(([k]) => k === ui.tab)) ui.tab = 'list';
   $('#tabs').innerHTML = tabs.map(([k, t]) => `<button class="${ui.tab === k && !ui.lead ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('') + (data ? `<button data-do="reset">Reset demo changes</button><span class="muted">Today in this prototype: 5 Dec 2026</span>` : '');
   if (!data) {
-    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p><strong>What to do</strong></p><ol><li>Download the files below (skip this if you already have them).</li><li>Click <strong>Choose files</strong> and select all five channel files together. Add the booking register to match bookings.</li><li>Wait for the lead list to appear.</li></ol><ul><li>Meta ads leads: <a href="sample-data/meta_lead_ads_export.csv" download>meta_lead_ads_export.csv</a></li><li>Google ads leads: <a href="sample-data/google_ads_lead_form_export.csv" download>google_ads_lead_form_export.csv</a></li><li>Website and portal enquiries: <a href="sample-data/website_and_portal_inquiries.xlsx" download>website_and_portal_inquiries.xlsx</a></li><li>Hoarding call log: <a href="sample-data/call_log_virtual_numbers.csv" download>call_log_virtual_numbers.csv</a></li><li>Instagram messages: <a href="sample-data/instagram_dms.json" download>instagram_dms.json</a></li><li>Booking register (optional): <a href="sample-data/booking_register.xlsx" download>booking_register.xlsx</a></li></ul><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><p class="muted">Keep the file names as they are. Files are read in your browser. This prototype has no connection to any live Sampada system.</p></div>
+    v.innerHTML = `<div class="card"><h2>Import the lead files</h2><p><strong>What to do</strong></p><ol><li>Download the files below (skip this if you already have them).</li><li>Click <strong>Choose files</strong> and select one channel file or several. Add the booking register to match bookings.</li><li>Click <strong>Next</strong> when it appears.</li></ol><ul><li>Meta ads leads: <a href="sample-data/meta_lead_ads_export.csv" download>meta_lead_ads_export.csv</a></li><li>Google ads leads: <a href="sample-data/google_ads_lead_form_export.csv" download>google_ads_lead_form_export.csv</a></li><li>Website and portal enquiries: <a href="sample-data/website_and_portal_inquiries.xlsx" download>website_and_portal_inquiries.xlsx</a></li><li>Hoarding call log: <a href="sample-data/call_log_virtual_numbers.csv" download>call_log_virtual_numbers.csv</a></li><li>Instagram messages: <a href="sample-data/instagram_dms.json" download>instagram_dms.json</a></li><li>Booking register (optional): <a href="sample-data/booking_register.xlsx" download>booking_register.xlsx</a></li></ul><input type="file" id="files" multiple accept=".csv,.json,.xlsx"><div id="picked"></div><p class="muted">Keep the file names as they are. Files are read in your browser. This prototype has no connection to any live Sampada system.</p></div>
 <div class="card"><h2>Or try the demo</h2><p>Loads the fictional course dataset in one click. No passcode needed.</p><button class="primary" data-do="demo">Load demo</button></div>`;
-    $('#files').onchange = (e) => load([...e.target.files]);
+    $('#files').onchange = (e) => { for (const f of e.target.files) chosen.set(f.name.toLowerCase(), f); e.target.value = ''; showChosen(); };
+    showChosen();
     return;
   }
   const s = deskState(data.leads, data.unsure, actions);
@@ -199,12 +214,16 @@ function exportScores() {
 async function load(files, shipped = {}) {
   const find = (word) => files.find((f) => f.name.toLowerCase().includes(word));
   const picked = { meta: find('meta'), google: find('google'), web: find('website'), call: find('call_log'), instagram: find('instagram') };
-  const missing = Object.entries(picked).filter(([, f]) => !f).map(([k]) => FILES[k]);
-  if (missing.length) return toast('Missing: ' + missing.join(', '));
+  const used = Object.keys(picked).filter((k) => picked[k]);
+  if (!used.length) return toast('Add at least one channel file');
   try {
     const inputs = {};
-    for (const [k, f] of Object.entries(picked)) inputs[k] = k === 'web' ? await f.arrayBuffer() : (await f.text()).replace(/^\uFEFF/, '');
+    for (const [k, f] of Object.entries(picked)) if (f) inputs[k] = k === 'web' ? await f.arrayBuffer() : (await f.text()).replace(/^\uFEFF/, '');
     data = run(window.XLSX, inputs);
+    // Lead IDs depend on which channels were loaded, so saved changes only carry over to the same set.
+    const set = used.join(',');
+    if ((safeGet('sld-files') || Object.keys(FILES).join(',')) !== set) { actions = []; try { localStorage.removeItem('sld-actions'); } catch {} }
+    try { localStorage.setItem('sld-files', set); } catch {}
     const saved = await loadScores();
     for (const lead of data.leads) {
       if (lead.result) continue;
@@ -233,6 +252,7 @@ document.addEventListener('click', (e) => {
   if (d.open) { ui.lead = d.open; scrollTo(0, 0); }
   if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.shown = 50; }
   if (d.do === 'demo') return loadDemo();
+  if (d.do === 'next') return load([...chosen.values()]);
   if (d.do === 'export') return exportScores();
   if (d.do === 'score25') return scoreLeads(25);
   if (d.do === 'scoreall') return confirm(`Read all ${waiting().length} leads? This uses your API credits and takes a while. Keep this tab open.`) && scoreLeads(Infinity);
