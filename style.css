@@ -44,3 +44,7 @@ button.link{border:0;background:none;padding:0;font-weight:600;color:#14524a;tex
 }
 
 table.leads .tag{white-space:nowrap;display:inline-block;margin-bottom:2px}
+
+.tip{position:relative;display:inline-block}
+.tiptext{display:none;position:absolute;left:0;top:calc(100% + 4px);z-index:5;width:240px;padding:8px 10px;border-radius:8px;background:#1f2933;color:#fff;font-size:13px;white-space:normal;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.tip:hover .tiptext,.tip:focus-within .tiptext{display:block}

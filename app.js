@@ -80,7 +80,7 @@ function contact(l) {
   const bad = l.phone.digits ? `<div class="muted">${esc(phone(l.phone))}</div>` : '';
   const junk = l.result?.group === 'Likely junk';
   const may = !readOnly() && !junk && (isHead() || l.owner === role());
-  if (l.handle) return `${bad}<div>Instagram: ${readOnly() ? 'hidden' : '@' + esc(l.handle)}</div>${may ? `<button data-do="copyrow" data-id="${l.id}">Copy reply</button>` : ''}`;
+  if (l.handle) return `${bad}<div>Instagram: ${readOnly() ? 'hidden' : '@' + esc(l.handle)}</div>${may ? `<span class="tip"><button data-do="copyrow" data-id="${l.id}" aria-describedby="tip-${l.id}">Copy reply</button><span class="tiptext" role="tooltip" id="tip-${l.id}">${esc(replyFor(l))}</span></span>` : ''}`;
   if (l.email) return `${bad}<div>${readOnly() ? 'Email on file' : `<a href="mailto:${esc(l.email)}${may ? `?body=${encodeURIComponent(replyFor(l))}` : ''}">${esc(l.email)}</a>`}</div>`;
   return `${bad}<strong>No way to reach</strong>`;
 }
