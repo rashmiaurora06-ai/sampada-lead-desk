@@ -72,7 +72,7 @@ function aiPanel() {
   const left = waiting().length;
   const status = `${data.leads.filter((l) => l.result?.decidedBy === 'model').length} read by AI, ${left} waiting. Cost this session: $${ai.cost.toFixed(2)}`;
   const controls = ai.running ? `<span>Reading ${ai.done} of ${ai.total}…</span><button data-do="stop">Stop</button>`
-    : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button class="primary" data-do="score5">Read 5 leads</button><button data-do="scoreall">Read all ${left}</button>` : '';
+    : left ? `<input type="password" id="pass" placeholder="Passcode" value="${esc(ai.pass)}" autocomplete="off"><button data-do="peek" aria-pressed="false">Show</button><button class="primary" data-do="score5">Read 5 leads</button><button data-do="scoreall">Read all ${left}</button>` : '';
   const save = !ai.running && data.leads.some((l) => l.result?.decidedBy === 'model') ? '<button data-do="export">Save AI results for demo</button>' : '';
   return `<div class="card"><div class="row"><strong>AI sorting</strong>${controls}${save}</div><div class="muted">${status}</div>${ai.error ? `<div role="alert">${esc(ai.error)}</div>` : ''}</div>`;
 }
@@ -252,6 +252,7 @@ document.addEventListener('click', (e) => {
   if (d.open) { ui.lead = d.open; scrollTo(0, 0); }
   if (d.tab) { ui.tab = d.tab; ui.lead = null; ui.shown = 50; }
   if (d.do === 'demo') return loadDemo();
+  if (d.do === 'peek') { const p = $('#pass'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; t.textContent = show ? 'Hide' : 'Show'; t.setAttribute('aria-pressed', show); return; }
   if (d.do === 'next') return load([...chosen.values()]);
   if (d.do === 'export') return exportScores();
   if (d.do === 'score5') return scoreLeads(5);
